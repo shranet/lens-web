@@ -1,0 +1,47 @@
+# SPA ni beradi va /api, /mcp ni backend ga proksilaydi (bir domen: CORS yóq, cookie sessiya şu domenda).
+#   API_UPSTREAM  backend manzili (standart backend:8080, compose dagi servis nomi)
+{
+	admin off
+	auto_https off
+	log {
+		output stdout
+		format json
+	}
+}
+
+:8080 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), payment=(), geolocation=()"
+		-Server
+	}
+
+	@backend path /api/* /mcp /mcp/*
+	handle @backend {
+		# MCP javoblari oqim bólişi mumkin — bufersiz.
+		reverse_proxy {$API_UPSTREAM:backend:8080} {
+			header_up X-Real-IP {remote_host}
+			flush_interval -1
+		}
+	}
+
+	handle /assets/* {
+		root * /srv
+		# Uzoq keş faqat mavjud faylga (yóq asset ning 404 i keşlanmasin).
+		@exists file
+		header @exists Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Qolgani — SPA: haqiqiy fayl yoki index.html (har safar qayta tekşiriladi).
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		header Cache-Control "no-cache"
+		file_server
+	}
+}
