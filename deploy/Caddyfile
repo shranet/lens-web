@@ -3,6 +3,12 @@
 {
 	admin off
 	auto_https off
+	# Oldida long-router (long.uz, PVDS tunneli) yoki Tailscale: rootless docker da manba IP doim xususiy tarmoqdan.
+	# PVDS qóygan X-Real-IP va X-Forwarded-Proto: https şu proksilardan saqlanadi (cookie Secure, login cheklovi).
+	servers {
+		trusted_proxies static private_ranges 100.64.0.0/10
+		client_ip_headers X-Real-IP X-Forwarded-For
+	}
 	log {
 		output stdout
 		format json
@@ -24,7 +30,7 @@
 	handle @backend {
 		# MCP javoblari oqim bólişi mumkin — bufersiz.
 		reverse_proxy {$API_UPSTREAM:backend:8080} {
-			header_up X-Real-IP {remote_host}
+			header_up X-Real-IP {client_ip}
 			flush_interval -1
 		}
 	}
