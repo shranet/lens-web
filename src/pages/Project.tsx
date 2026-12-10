@@ -1,0 +1,69 @@
+import { Group, Tabs, Title } from '@mantine/core';
+import { IconContainer, IconDatabase, IconFileText, IconInfoCircle } from '@tabler/icons-react';
+import { useQuery } from '@tanstack/react-query';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { get, seg } from '@/lib/api';
+import { useMe } from '@/lib/session';
+import type { ProjectDetail } from '@/lib/types';
+import { ErrorAlert, PageLoader } from '@/lib/ui';
+import { DbTab } from '@/project/DbTab';
+import { DevTab } from '@/project/DevTab';
+import { InfoTab } from '@/project/InfoTab';
+import { projectKey } from '@/project/common';
+import { LogsTab } from '@/project/LogsTab';
+import { texts } from '@/texts';
+
+const tabs = ['db', 'logs', 'dev', 'info'] as const;
+type Tab = (typeof tabs)[number];
+
+export default function Project() {
+  const { folder = '' } = useParams();
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('tab');
+  const tab: Tab = (tabs as readonly string[]).includes(raw ?? '') ? (raw as Tab) : 'db';
+  const me = useMe();
+  const isAdmin = !!me.data?.is_admin;
+  const q = useQuery({ queryKey: projectKey(folder), queryFn: () => get<ProjectDetail>(`/projects/${seg(folder)}`) });
+
+  return (
+    <>
+      <Group mb="sm">
+        <Title order={3}>{folder}</Title>
+      </Group>
+      {q.isPending ? (
+        <PageLoader />
+      ) : q.isError ? (
+        <ErrorAlert error={q.error} onRetry={() => void q.refetch()} />
+      ) : (
+        <Tabs value={tab} onChange={(v) => setParams(v && v !== 'db' ? { tab: v } : {}, { replace: true })}>
+          <Tabs.List mb="md">
+            <Tabs.Tab value="db" leftSection={<IconDatabase size={16} />}>
+              {texts.project.tabs.db}
+            </Tabs.Tab>
+            <Tabs.Tab value="logs" leftSection={<IconFileText size={16} />}>
+              {texts.project.tabs.logs}
+            </Tabs.Tab>
+            <Tabs.Tab value="dev" leftSection={<IconContainer size={16} />}>
+              {texts.project.tabs.dev}
+            </Tabs.Tab>
+            <Tabs.Tab value="info" leftSection={<IconInfoCircle size={16} />}>
+              {texts.project.tabs.info}
+            </Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="db">
+            <DbTab project={q.data} isAdmin={isAdmin} />
+          </Tabs.Panel>
+          <Tabs.Panel value="logs">
+            <LogsTab project={q.data} isAdmin={isAdmin} />
+          </Tabs.Panel>
+          <Tabs.Panel value="dev">
+            <DevTab project={q.data} />
+          </Tabs.Panel>
+          <Tabs.Panel value="info">
+            <InfoTab project={q.data} isAdmin={isAdmin} />
+          </Tabs.Panel>
+        </Tabs>
+      )}
+    </>
+  );
+}

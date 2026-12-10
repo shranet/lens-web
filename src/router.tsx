@@ -1,0 +1,52 @@
+import type { ComponentType } from 'react';
+import { createBrowserRouter, isRouteErrorResponse, useRouteError } from 'react-router-dom';
+import { Shell } from './Shell';
+import { isChunkError } from './lib/logic';
+import { ChunkErrorScreen, ErrorAlert, PageLoader } from './lib/ui';
+import { texts } from './texts';
+
+// Har sahifa — óz bólagi (route lazy). Bólak yuklanmasa — «Yuklab bólmadi — qayta uriniş» (sahifa qayta yuklanadi);
+// xato elementi Shell ičida (menyu kórinib turadi).
+
+type PageModule = { default: ComponentType };
+const page = (load: () => Promise<PageModule>) => async () => ({ Component: (await load()).default });
+
+function RouteError() {
+  const err = useRouteError();
+  if (isChunkError(err)) return <ChunkErrorScreen />;
+  if (isRouteErrorResponse(err) && err.status === 404) return <ErrorAlert error={new Error('404')} />;
+  console.error('slens: sahifa xatosi', err);
+  return <ErrorAlert error={err instanceof Error ? err : new Error(texts.errors.page)} />;
+}
+
+export const loadProjects = () => import('./pages/Projects');
+
+export const router = createBrowserRouter([
+  {
+    path: '/login',
+    lazy: page(() => import('./pages/Login')),
+    errorElement: <RouteError />,
+    HydrateFallback: PageLoader,
+  },
+  {
+    path: '/',
+    element: <Shell />,
+    HydrateFallback: PageLoader,
+    errorElement: <RouteError />,
+    children: [
+      {
+        errorElement: <RouteError />,
+        children: [
+          { index: true, lazy: page(loadProjects) },
+          { path: 'p/:folder', lazy: page(() => import('./pages/Project')) },
+          { path: 'profile', lazy: page(() => import('./pages/Profile')) },
+          { path: 'admin/users', lazy: page(() => import('./pages/admin/Users')) },
+          { path: 'admin/projects', lazy: page(() => import('./pages/admin/Projects')) },
+          { path: 'admin/dev', lazy: page(() => import('./pages/admin/Dev')) },
+          { path: 'admin/audit', lazy: page(() => import('./pages/admin/Audit')) },
+          { path: '*', Component: () => <ErrorAlert error={new Error('404')} /> },
+        ],
+      },
+    ],
+  },
+]);
