@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <title>lens</title>
+    <!-- Yuklagiç — JS siz, birinçi baytdan kórinadi; React uni almaştiradi. -->
+    <style>
+      html, body { margin: 0; padding: 0; background: #ffffff; color: #1a1b1e; }
+      @media (prefers-color-scheme: dark) { html, body { background: #242424; color: #c9c9c9; } }
+      .boot { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+        -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; min-height: 50vh;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      #root > .boot { min-height: 100vh; }
+      .boot-spin { width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(128, 128, 128, 0.25);
+        border-top-color: #4c6ef5; -webkit-animation: boot-spin 0.9s linear infinite; animation: boot-spin 0.9s linear infinite; }
+      .boot-msg { max-width: 360px; padding: 24px; text-align: center; font-size: 15px; line-height: 1.4; }
+      .boot-msg small { display: block; margin-top: 12px; opacity: 0.6; word-break: break-word; }
+      @-webkit-keyframes boot-spin { to { -webkit-transform: rotate(360deg); } }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+    </style>
+    <!-- Işga tuşiş tekşiruvi (ES5, modul emas): bundle panel oçilguncha yiqilsa — oq ekran órniga sabab bilan xabar. -->
+    <script>
+      (function () {
+        var shown = false;
+        function show(reason) {
+          if (shown || window.__slensMounted) return;
+          shown = true;
+          var root = document.getElementById('root');
+          if (!root) return;
+          var box = document.createElement('div');
+          box.className = 'boot';
+          var msg = document.createElement('div');
+          msg.className = 'boot-msg';
+          msg.appendChild(document.createTextNode('Panel oçilmadi. Brauzerni yangilang yoki boşqa brauzerda oçing.'));
+          var small = document.createElement('small');
+          small.appendChild(document.createTextNode(String(reason || "noma'lum xato").slice(0, 200)));
+          msg.appendChild(small);
+          box.appendChild(msg);
+          root.innerHTML = '';
+          root.appendChild(box);
+        }
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (t && t.tagName === 'SCRIPT') show('fayl yuklanmadi: ' + (t.src || ''));
+          else show(e && e.message);
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason;
+          show(r && r.message ? r.message : r);
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><div class="boot" role="status" aria-label="Yuklanmoqda"><div class="boot-spin"></div></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
