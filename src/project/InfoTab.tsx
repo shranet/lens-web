@@ -150,12 +150,16 @@ export function InfoTab({ project: p, isAdmin }: { project: ProjectDetail; isAdm
       <Block title={texts.info.repos}>
         <Stack gap={4}>
           <Text size="sm">
-            {texts.info.docsRepo}: <Code>{p.docs_repo || texts.common.none}</Code>
+            {texts.info.docsRepo}:{' '}
+            <Code>{p.docs_repo === '.' ? texts.info.rootRepo(p.folder) : p.docs_repo || texts.common.none}</Code>
+          </Text>
+          <Text size="sm" c="dimmed">
+            {texts.info.repoCount(p.repos.length)}
           </Text>
           <Group gap={4}>
             {p.repos.map((r) => (
-              <Badge key={r} variant="light" color="gray" tt="none">
-                {r}
+              <Badge key={r} variant="light" color={r === p.docs_repo ? 'blue' : 'gray'} tt="none">
+                {r === '.' ? texts.info.rootRepo(p.folder) : r}
               </Badge>
             ))}
           </Group>

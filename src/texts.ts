@@ -153,6 +153,8 @@ export const texts = {
   },
   info: {
     docsRepo: 'Docs repo',
+    repoCount: (n: number) => `${n} ta git repo (papkaning ózi va içidagilar)`,
+    rootRepo: (folder: string) => `${folder} (papkaning ózi)`,
     repos: 'Repolar',
     server: 'Server',
     verified: 'Tasdiqlangan',
