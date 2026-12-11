@@ -155,6 +155,16 @@ export const texts = {
     confText: 'Matni',
     members: "A'zolar",
     noMembers: "A'zo yóq",
+    gitVersion: 'Git dagi',
+    appliedVersion: 'Qóllangan',
+    logApplyTitle: 'log-read.conf ni qóllaş',
+    logApplyConfirm: (project: string, prev: string | null) =>
+      prev && prev !== project
+        ? `Loglar endi «${project}» nomi bilan óqiladi (hozir «${prev}»). Bu nom şu proyektniki ekanini tekşirdingizmi?`
+        : `Loglar «${project}» nomi bilan óqiladi. Bu nom şu proyektniki ekanini tekşirdingizmi?`,
+    logApplied: 'log-read.conf qóllandi',
+    logNotAppliedHint: "Loglar yopiq: admin log-read.conf ni «Qóllaş» qilmagan.",
+    logChangedHint: "Git dagi log-read.conf ózgargan — loglar hali eski (qóllangan) qiymat bilan óqiladi.",
   },
   profile: {
     title: 'Profil',

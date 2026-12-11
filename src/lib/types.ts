@@ -41,13 +41,25 @@ export interface DbConf {
   text: string;
 }
 
+/** log-read.conf: git dagi (project, sha) va admin qóllagan (applied_*); loglar faqat applied_project bilan. */
+export interface LogConf {
+  present: boolean;
+  project: string;
+  error: string;
+  sha: string;
+  text: string;
+  applied_project: string | null;
+  applied_sha: string | null;
+  applied_at: string | null;
+}
+
 export interface ProjectDetail {
   folder: string;
   docs_repo: string;
   repos: string[];
   targets: Target[];
   db_conf: DbConf;
-  log_conf: { present: boolean; project: string; error: string };
+  log_conf: LogConf;
   devbox: { present: boolean; error: string };
   members?: { id: number; login: string; name: string }[];
 }

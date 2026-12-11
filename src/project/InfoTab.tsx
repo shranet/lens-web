@@ -3,7 +3,7 @@ import { Alert, Badge, Code, Group, Paper, ScrollArea, Spoiler, Stack, Table, Te
 import { fmtTime, shortSha } from '@/lib/logic';
 import type { ProjectDetail } from '@/lib/types';
 import { texts } from '@/texts';
-import { ApplyBadge, ApplyButton } from './common';
+import { ApplyBadge, ApplyButton, LogApplyButton } from './common';
 
 function Present({ ok }: { ok: boolean }) {
   return (
@@ -99,19 +99,45 @@ export function InfoTab({ project: p, isAdmin }: { project: ProjectDetail; isAdm
       </Block>
 
       <Block title={texts.info.logConf}>
-        <Group gap="xs">
-          <Present ok={p.log_conf.present} />
-          {p.log_conf.project && (
-            <Text size="sm" ff="monospace">
-              {texts.info.project} {p.log_conf.project}
-            </Text>
+        <Stack gap="xs">
+          <Group gap="xs">
+            <Present ok={p.log_conf.present} />
+            <ApplyBadge target={{ applied_sha: p.log_conf.applied_sha }} conf={p.log_conf} />
+            {isAdmin && p.log_conf.present && !p.log_conf.error && p.log_conf.applied_sha !== p.log_conf.sha && (
+              <LogApplyButton folder={p.folder} conf={p.log_conf} />
+            )}
+          </Group>
+          {p.log_conf.error && <Alert color="red">{p.log_conf.error}</Alert>}
+          <Table w="auto">
+            <Table.Tbody>
+              <Table.Tr>
+                <Table.Td>{texts.info.gitVersion}</Table.Td>
+                <Table.Td ff="monospace">{p.log_conf.project ? `${texts.info.project} ${p.log_conf.project}` : texts.common.none}</Table.Td>
+                <Table.Td ff="monospace" c="dimmed">
+                  {shortSha(p.log_conf.sha)}
+                </Table.Td>
+                <Table.Td />
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>{texts.info.appliedVersion}</Table.Td>
+                <Table.Td ff="monospace">
+                  {p.log_conf.applied_project ? `${texts.info.project} ${p.log_conf.applied_project}` : texts.common.none}
+                </Table.Td>
+                <Table.Td ff="monospace" c="dimmed">
+                  {shortSha(p.log_conf.applied_sha)}
+                </Table.Td>
+                <Table.Td>{fmtTime(p.log_conf.applied_at)}</Table.Td>
+              </Table.Tr>
+            </Table.Tbody>
+          </Table>
+          {p.log_conf.text && (
+            <Spoiler maxHeight={80} showLabel="▼" hideLabel="▲">
+              <Code block className="log-box">
+                {p.log_conf.text}
+              </Code>
+            </Spoiler>
           )}
-        </Group>
-        {p.log_conf.error && (
-          <Alert color="red" mt="xs">
-            {p.log_conf.error}
-          </Alert>
-        )}
+        </Stack>
       </Block>
 
       <Block title={texts.info.devbox}>

@@ -44,6 +44,10 @@ export function LogsTab({ project, isAdmin }: { project: ProjectDetail; isAdmin:
     <Stack>
       {!project.log_conf.present && <Alert color="yellow">{texts.logs.noLogConf}</Alert>}
       {project.log_conf.error && <Alert color="red">{project.log_conf.error}</Alert>}
+      {project.log_conf.present && !project.log_conf.applied_sha && <Alert color="yellow">{texts.info.logNotAppliedHint}</Alert>}
+      {project.log_conf.applied_sha && project.log_conf.sha && project.log_conf.applied_sha !== project.log_conf.sha && (
+        <Alert color="orange">{texts.info.logChangedHint}</Alert>
+      )}
       <Paper withBorder p="sm">
         <form onSubmit={submit}>
           <Stack gap="sm">
