@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Alert, Badge, Button, Group, Modal, NumberInput, ScrollArea, Stack, Table, Text, TextInput, Textarea, Title } from '@mantine/core';
+import { Alert, Badge, Button, Code, Group, Modal, NumberInput, ScrollArea, Stack, Table, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { IconEdit, IconFingerprint, IconPlugConnected, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -35,13 +35,13 @@ export default function Servers() {
     },
   });
   const scan = useMutation({
-    mutationFn: (s: Server) => post<{ keys: HostKey[] }>(`/admin/servers/${seg(s.id)}/scan`),
+    mutationFn: (s: Server) => post<{ keys: HostKey[]; via?: string }>(`/admin/servers/${seg(s.id)}/scan`),
     onSuccess: (r, s) => {
       const keys = r.keys ?? [];
       modals.openConfirmModal({
         title: texts.servers.scanTitle(s.name),
         size: 'xl',
-        children: <ScanResult keys={keys} />,
+        children: <ScanResult keys={keys} via={r.via} />,
         labels: { confirm: texts.common.confirm, cancel: texts.common.cancel },
         confirmProps: { disabled: keys.length === 0 },
         onConfirm: () => trust.mutate({ id: s.id, fingerprints: keys.map((k) => k.fingerprint) }),
@@ -172,10 +172,15 @@ export default function Servers() {
   );
 }
 
-function ScanResult({ keys }: { keys: HostKey[] }) {
+function ScanResult({ keys, via }: { keys: HostKey[]; via?: string }) {
   return (
     <Stack gap="sm">
       <Text size="sm">{texts.servers.scanText}</Text>
+      {via && (
+        <Text size="sm" c="dimmed">
+          {texts.servers.scanVia}: <Code>{via}</Code>
+        </Text>
+      )}
       {keys.length === 0 ? (
         <Alert color="red">{texts.servers.scanEmpty}</Alert>
       ) : (

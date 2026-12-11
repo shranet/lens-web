@@ -335,6 +335,7 @@ export const texts = {
     scanText:
       "Server óz kalitlarini şunday kórsatdi. Ularni serverning ózida çiqqan natija bilan soliştiring (masalan: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub). Mos kelsa — «Tasdiqlaş».",
     scanEmpty: "Server kalit qaytarmadi.",
+    scanVia: "~/.ssh/config bo'yiça orqali olindi (jump host kaliti shranet ning ~/.ssh/known_hosts idan tekşiriladi)",
     keyType: 'Turi',
     fingerprint: 'SHA256 fingerprint',
     trusted: 'Host kaliti tasdiqlandi',
