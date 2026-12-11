@@ -5,13 +5,6 @@ export interface Me {
   is_admin: boolean;
 }
 
-export interface SshKey {
-  id: number;
-  fingerprint: string;
-  comment: string;
-  created_at: string;
-}
-
 export interface Token {
   id: number;
   name: string;
@@ -104,12 +97,10 @@ export interface DevInfo {
   state: DevState;
   ide_url?: string;
   ide_workspace_url?: string;
-  ssh_host?: string;
-  ssh_port?: number;
-  ssh_config?: string;
   started_at?: string;
   last_active_at?: string;
   stop_at?: string;
+  git_key?: string;
   error?: string;
   log_tail?: string;
 }

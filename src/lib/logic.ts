@@ -224,10 +224,6 @@ export function isLoopbackRedirect(raw: string): boolean {
   return u.protocol === 'http:' && !u.username && !u.password && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
 }
 
-export function sshCommand(host: string, port: number | undefined): string {
-  return port ? `ssh -p ${port} root@${host}` : `ssh root@${host}`;
-}
-
 /** Ctrl+Enter yoki ⌘+Enter. */
 export function isRunShortcut(e: { key: string; ctrlKey: boolean; metaKey: boolean }): boolean {
   return e.key === 'Enter' && (e.ctrlKey || e.metaKey);

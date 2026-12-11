@@ -23,7 +23,6 @@ import {
   needsApply,
   scriptsProblems,
   serverState,
-  sshCommand,
   validateServer,
 } from './logic';
 
@@ -132,9 +131,6 @@ describe('yordamçilar', () => {
   });
   it('mcpAddCommand', () => {
     expect(mcpAddCommand('https://long.uz')).toBe('claude mcp add --transport http slens https://long.uz/mcp');
-  });
-  it('sshCommand', () => {
-    expect(sshCommand('100.64.192.72', 22001)).toBe('ssh -p 22001 root@100.64.192.72');
   });
   it('isRunShortcut', () => {
     expect(isRunShortcut({ key: 'Enter', ctrlKey: true, metaKey: false })).toBe(true);

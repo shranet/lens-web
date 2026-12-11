@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { ActionIcon, Alert, Badge, Button, Group, Paper, PasswordInput, ScrollArea, Stack, Table, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { ActionIcon, Alert, Badge, Button, Group, Paper, PasswordInput, ScrollArea, Stack, Table, Text, TextInput, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { IconKey, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconKey, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, get, post, put, seg } from '@/lib/api';
 import { fmtTime, mcpAddCommand, mcpJson } from '@/lib/logic';
 import { notifyOk } from '@/lib/session';
-import type { SshKey, Token } from '@/lib/types';
+import type { Token } from '@/lib/types';
 import { CopyBlock, ErrorAlert, PageLoader, confirmAction } from '@/lib/ui';
 import { texts } from '@/texts';
 
@@ -16,7 +16,6 @@ export default function Profile() {
       <Title order={3}>{texts.profile.title}</Title>
       <PasswordForm />
       <Connect />
-      <SshKeys />
       <Tokens />
     </Stack>
   );
@@ -78,96 +77,6 @@ function Connect() {
         <Text size="sm" c="dimmed">
           {texts.profile.connectAlt}
         </Text>
-      </Stack>
-    </Paper>
-  );
-}
-
-function SshKeys() {
-  const qc = useQueryClient();
-  const key = ['ssh-keys'];
-  const q = useQuery({ queryKey: key, queryFn: () => get<SshKey[]>('/me/ssh-keys') });
-  const [text, setText] = useState('');
-  const add = useMutation({
-    mutationFn: () => post<unknown>('/me/ssh-keys', { key: text.trim() }),
-    onSuccess: () => {
-      setText('');
-      void qc.invalidateQueries({ queryKey: key });
-    },
-  });
-  const remove = useMutation({
-    mutationFn: (id: number) => del<unknown>(`/me/ssh-keys/${seg(id)}`),
-    onSuccess: () => {
-      notifyOk(texts.common.deleted);
-      void qc.invalidateQueries({ queryKey: key });
-    },
-  });
-  return (
-    <Paper withBorder p="md">
-      <Title order={5} mb="sm">
-        {texts.profile.sshKeys}
-      </Title>
-      {q.isPending ? (
-        <PageLoader />
-      ) : q.isError ? (
-        <ErrorAlert error={q.error} onRetry={() => void q.refetch()} />
-      ) : q.data.length === 0 ? (
-        <Text size="sm" c="dimmed" mb="sm">
-          {texts.profile.empty}
-        </Text>
-      ) : (
-        <ScrollArea type="auto" mb="sm">
-          <Table>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>{texts.profile.fingerprint}</Table.Th>
-                <Table.Th>{texts.profile.comment}</Table.Th>
-                <Table.Th>{texts.profile.createdAt}</Table.Th>
-                <Table.Th />
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {q.data.map((k) => (
-                <Table.Tr key={k.id}>
-                  <Table.Td ff="monospace" fz="xs">
-                    {k.fingerprint}
-                  </Table.Td>
-                  <Table.Td>{k.comment}</Table.Td>
-                  <Table.Td>{fmtTime(k.created_at)}</Table.Td>
-                  <Table.Td>
-                    <ActionIcon
-                      variant="subtle"
-                      color="red"
-                      aria-label={texts.common.del}
-                      onClick={() =>
-                        confirmAction({ title: texts.common.del, text: texts.profile.deleteKeyConfirm, label: texts.common.del, danger: true, onConfirm: () => remove.mutate(k.id) })
-                      }
-                    >
-                      <IconTrash size={16} />
-                    </ActionIcon>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </ScrollArea>
-      )}
-      <Stack gap="xs">
-        <Textarea
-          className="sql-input"
-          placeholder={texts.profile.sshKeyPlaceholder}
-          autosize
-          minRows={2}
-          maxRows={5}
-          spellCheck={false}
-          value={text}
-          onChange={(e) => setText(e.currentTarget.value)}
-        />
-        <Group>
-          <Button leftSection={<IconPlus size={16} />} disabled={!text.trim()} loading={add.isPending} onClick={() => add.mutate()}>
-            {texts.profile.sshKeyAdd}
-          </Button>
-        </Group>
       </Stack>
     </Paper>
   );

@@ -1,8 +1,8 @@
-import { Alert, Anchor, Badge, Button, Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
+import { Alert, Badge, Button, Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 import { IconExternalLink, IconPlayerPlay, IconPlayerStop, IconRefreshAlert } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, post, seg } from '@/lib/api';
-import { fmtTime, sshCommand } from '@/lib/logic';
+import { fmtTime } from '@/lib/logic';
 import type { DevInfo, DevState, ProjectDetail } from '@/lib/types';
 import { CopyBlock, ErrorAlert, PageLoader, confirmAction } from '@/lib/ui';
 import { texts } from '@/texts';
@@ -111,30 +111,37 @@ export function DevTab({ project }: { project: ProjectDetail }) {
         <Paper withBorder p="sm">
           <Stack gap="sm">
             {(d.ide_url || d.ide_workspace_url) && (
-              <Group gap="lg">
+              <Group gap="sm">
                 {d.ide_url && (
-                  <Anchor href={d.ide_url} target="_blank" rel="noopener noreferrer">
-                    <Group gap={4}>
-                      <IconExternalLink size={16} />
-                      {texts.dev.ide}
-                    </Group>
-                  </Anchor>
+                  <Button component="a" href={d.ide_url} target="_blank" rel="noopener noreferrer" leftSection={<IconExternalLink size={16} />}>
+                    {texts.dev.ide}
+                  </Button>
                 )}
                 {d.ide_workspace_url && (
-                  <Anchor href={d.ide_workspace_url} target="_blank" rel="noopener noreferrer">
-                    <Group gap={4}>
-                      <IconExternalLink size={16} />
-                      {texts.dev.ideWorkspace}
-                    </Group>
-                  </Anchor>
+                  <Button
+                    component="a"
+                    href={d.ide_workspace_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="light"
+                    leftSection={<IconExternalLink size={16} />}
+                  >
+                    {texts.dev.ideWorkspace}
+                  </Button>
                 )}
               </Group>
             )}
-            {d.ssh_host && <CopyBlock label={texts.dev.sshCommand} value={sshCommand(d.ssh_host, d.ssh_port)} />}
-            {d.ssh_config && <CopyBlock label={texts.dev.sshConfig} value={d.ssh_config} />}
-            <Text size="xs" c="dimmed">
-              {texts.dev.sshKeysHint}
+            <Text size="sm" c="dimmed">
+              {texts.dev.workspaceHint}
             </Text>
+            {d.git_key && (
+              <>
+                <CopyBlock label={texts.dev.gitKey} value={d.git_key} />
+                <Text size="xs" c="dimmed">
+                  {texts.dev.gitKeyHint}
+                </Text>
+              </>
+            )}
             {d.stop_at && (
               <Text size="xs" c="dimmed">
                 {texts.dev.autoStop(fmtTime(d.stop_at))}
