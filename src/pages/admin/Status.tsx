@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Alert, Badge, Button, Code, Group, Paper, ScrollArea, Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Anchor, Badge, Button, Code, Group, Paper, ScrollArea, Stack, Table, Text, Title } from '@mantine/core';
 import { IconAlertTriangle, IconCheck, IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { get } from '@/lib/api';
 import { scriptsProblems } from '@/lib/logic';
 import type { AdminStatus, ScriptFile, ScriptsStatus } from '@/lib/types';
 import { CopyBlock, ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
+import { scriptStatusColor as statusColor } from './scriptStatus';
 
 // Tizim holati: backend agentga ulana oladimi va agentning óz tekşiruvlari (papka, SSH kalit, docker, holat papkasi).
 export default function AdminStatusPage() {
@@ -61,8 +63,6 @@ export default function AdminStatusPage() {
     </>
   );
 }
-
-const statusColor: Record<string, string> = { ok: 'green', differs: 'orange', missing: 'red', extra: 'gray' };
 
 function ScriptsBlock({ scripts }: { scripts: ScriptsStatus | null }) {
   const problems = scriptsProblems(scripts);
@@ -126,7 +126,11 @@ function ScriptRow({ file }: { file: ScriptFile }) {
   return (
     <>
       <Table.Tr>
-        <Table.Td ff="monospace">{file.name}</Table.Td>
+        <Table.Td ff="monospace">
+          <Anchor component={Link} to={`/admin/scripts/${encodeURIComponent(file.name)}`} size="sm">
+            {file.name}
+          </Anchor>
+        </Table.Td>
         <Table.Td>
           <Badge variant="light" color={statusColor[file.status] ?? 'gray'}>
             {texts.admin.scriptStatus[file.status] ?? file.status}

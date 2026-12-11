@@ -57,3 +57,124 @@
   color: var(--mantine-color-dimmed);
   font-style: italic;
 }
+
+/* Skript kóriş: qator raqamlari va highlight.js ranglari (yorug' / qorongi — Mantine rang sxemasi). */
+:root {
+  --code-num: #8c959f;
+  --code-active: #fff8c5;
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-comment: #6e7781;
+  --code-variable: #953800;
+  --code-builtin: #8250df;
+  --code-literal: #0550ae;
+  --code-meta: #116329;
+  --code-add-bg: #e6ffec;
+  --code-add: #116329;
+  --code-del-bg: #ffebe9;
+  --code-del: #82071e;
+  --code-section: #0550ae;
+}
+[data-mantine-color-scheme='dark'] {
+  --code-num: #6e7681;
+  --code-active: rgba(187, 128, 9, 0.25);
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-comment: #8b949e;
+  --code-variable: #ffa657;
+  --code-builtin: #d2a8ff;
+  --code-literal: #79c0ff;
+  --code-meta: #7ee787;
+  --code-add-bg: rgba(46, 160, 67, 0.15);
+  --code-add: #aff5b4;
+  --code-del-bg: rgba(248, 81, 73, 0.15);
+  --code-del: #ffdcd7;
+  --code-section: #79c0ff;
+}
+.code-head {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.code-view {
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.code-view table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+.code-view td {
+  padding: 0;
+  vertical-align: top;
+}
+.code-num {
+  position: sticky;
+  left: 0;
+  width: 1%;
+  min-width: 48px;
+  padding: 0 10px 0 8px !important;
+  text-align: right;
+  user-select: none;
+  background: var(--mantine-color-body);
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+.code-num a {
+  color: var(--code-num);
+  text-decoration: none;
+}
+.code-num a:hover {
+  color: var(--mantine-color-anchor);
+}
+.code-text {
+  padding: 0 12px !important;
+  white-space: pre;
+}
+.code-view tr.active td,
+.code-view tr.active .code-num {
+  background: var(--code-active);
+}
+.code-view .hljs-keyword,
+.code-view .hljs-selector-tag {
+  color: var(--code-keyword);
+}
+.code-view .hljs-string,
+.code-view .hljs-regexp {
+  color: var(--code-string);
+}
+.code-view .hljs-comment,
+.code-view .hljs-quote {
+  color: var(--code-comment);
+  font-style: italic;
+}
+.code-view .hljs-variable,
+.code-view .hljs-template-variable,
+.code-view .hljs-subst,
+.code-view .hljs-attr,
+.code-view .hljs-params {
+  color: var(--code-variable);
+}
+.code-view .hljs-built_in,
+.code-view .hljs-title {
+  color: var(--code-builtin);
+}
+.code-view .hljs-literal,
+.code-view .hljs-number,
+.code-view .hljs-operator {
+  color: var(--code-literal);
+}
+.code-view .hljs-meta {
+  color: var(--code-meta);
+}
+.code-view .hljs-addition {
+  color: var(--code-add);
+  background: var(--code-add-bg);
+}
+.code-view .hljs-deletion {
+  color: var(--code-del);
+  background: var(--code-del-bg);
+}
+.code-view .hljs-section {
+  color: var(--code-section);
+  font-weight: 600;
+}

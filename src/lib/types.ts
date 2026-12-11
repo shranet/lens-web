@@ -137,7 +137,26 @@ export type ScriptFileStatus = 'ok' | 'differs' | 'missing' | 'extra';
 
 export interface ScriptFile {
   name: string;
+  role: string;
   status: ScriptFileStatus;
+  diff: string;
+}
+
+/** «Skriptlar» ró'yxati (diff siz). */
+export interface ScriptsList {
+  dir: string;
+  files: Pick<ScriptFile, 'name' | 'role' | 'status'>[];
+  install_cmd: string;
+  review_cmd: string;
+}
+
+/** Bitta skript: órnatilgan (papkadagi) va repodagi matn; yóq tomoni null. */
+export interface ScriptDetail {
+  name: string;
+  role: string;
+  status: ScriptFileStatus;
+  installed: string | null;
+  reference: string | null;
   diff: string;
 }
 

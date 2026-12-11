@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { highlightLines } from './highlight';
 import {
+  parseLineHash,
+  scriptTab,
+  splitHighlighted,
+  trimFinalNewline,
   applyStatus,
   clampLines,
   dbApplyBlock,
@@ -148,5 +153,69 @@ describe('fmtDetail', () => {
     expect(fmtDetail(null)).toBe('');
     expect(fmtDetail('matn')).toBe('matn');
     expect(fmtDetail([1, 2])).toBe('[1,2]');
+  });
+});
+
+describe('skript kóriş', () => {
+  it('parseLineHash', () => {
+    expect(parseLineHash('#L12')).toBe(12);
+    expect(parseLineHash('#L1')).toBe(1);
+    expect(parseLineHash('#L0')).toBeNull();
+    expect(parseLineHash('#L012')).toBeNull();
+    expect(parseLineHash('#l12')).toBeNull();
+    expect(parseLineHash('#L12-L14')).toBeNull();
+    expect(parseLineHash('')).toBeNull();
+    expect(parseLineHash('#L99999999')).toBeNull();
+  });
+  it('scriptTab', () => {
+    const differs = { installed: 'a', reference: 'b', diff: '-b\n+a' };
+    expect(scriptTab(null, differs)).toBe('diff');
+    expect(scriptTab('installed', differs)).toBe('installed');
+    expect(scriptTab('xyz', differs)).toBe('diff');
+    const missing = { installed: null, reference: 'b', diff: '' };
+    expect(scriptTab(null, missing)).toBe('reference');
+    expect(scriptTab('installed', missing)).toBe('reference');
+    expect(scriptTab('diff', missing)).toBe('reference');
+    expect(scriptTab(null, { installed: 'a', reference: 'a', diff: '' })).toBe('installed');
+    expect(scriptTab(null, { installed: 'a', reference: null, diff: '' })).toBe('installed');
+  });
+  it('splitHighlighted', () => {
+    expect(splitHighlighted('a\nb')).toEqual(['a', 'b']);
+    expect(splitHighlighted('')).toEqual(['']);
+    expect(splitHighlighted('<span class="hljs-string">"x\ny"</span> z')).toEqual([
+      '<span class="hljs-string">"x</span>',
+      '<span class="hljs-string">y"</span> z',
+    ]);
+    expect(splitHighlighted('<span class="a"><span class="b">1\n2</span>3\n4</span>')).toEqual([
+      '<span class="a"><span class="b">1</span></span>',
+      '<span class="a"><span class="b">2</span>3</span>',
+      '<span class="a">4</span>',
+    ]);
+    expect(splitHighlighted('a &lt; b\n\nc')).toEqual(['a &lt; b', '', 'c']);
+    expect(splitHighlighted('x</span>y')).toEqual(['xy']);
+  });
+  it('trimFinalNewline', () => {
+    expect(trimFinalNewline('a\nb\n')).toBe('a\nb');
+    expect(trimFinalNewline('a\n\n')).toBe('a\n');
+    expect(trimFinalNewline('a')).toBe('a');
+  });
+});
+
+describe('highlightLines', () => {
+  const plain = (html: string) =>
+    html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+  it('bash: qatorlar soni va matni ózgarmaydi (heredoc, kóp qatorli satr)', () => {
+    const src = '#!/bin/bash\nset -eu\ncat <<EOF\na < b && "c"\nEOF\nx="1\n2" # izoh\n\necho "$x" \'q\'\n';
+    const lines = highlightLines(src, 'bash');
+    expect(lines.map(plain)).toEqual(src.slice(0, -1).split('\n'));
+    expect(lines[0]).toContain('hljs-meta');
+    expect(lines.every((l) => (l.match(/<span/g) ?? []).length === (l.match(/<\/span>/g) ?? []).length)).toBe(true);
+  });
+  it('diff', () => {
+    const lines = highlightLines('--- a\n+++ b\n@@ -1 +1 @@\n-x\n+<y>\n', 'diff');
+    expect(lines).toHaveLength(5);
+    expect(lines[3]).toContain('hljs-deletion');
+    expect(lines[4]).toContain('hljs-addition');
+    expect(lines[4]).toContain('&lt;y&gt;');
   });
 });

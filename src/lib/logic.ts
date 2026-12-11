@@ -1,4 +1,4 @@
-import type { DbConf, ProjectServer, Rows, ScriptsStatus, ServerInput } from './types';
+import type { DbConf, ProjectServer, Rows, ScriptFile, ServerInput } from './types';
 
 // Sahifalardan ajratilgan sof mantiq (unit testlar şularni tekşiradi).
 
@@ -69,10 +69,57 @@ export function hostKeyResets(old: Pick<ServerInput, 'host' | 'port'>, next: Pic
 export const hostPort = (host: string, port: number) => `${host}:${port}`;
 
 /** Repodagidan farq qiladigan (ok bólmagan) skriptlar soni; scripts yóq — null. */
-export function scriptsProblems(scripts: Pick<ScriptsStatus, 'files'> | null): number | null {
+export function scriptsProblems<F extends Pick<ScriptFile, 'status'>>(scripts: { files: F[] } | null): number | null {
   if (!scripts) return null;
   return scripts.files.filter((f) => f.status !== 'ok').length;
 }
+
+/** `#L12` → 12; boşqa hash (yoki 0) — null. */
+export function parseLineHash(hash: string): number | null {
+  const m = /^#L([1-9][0-9]{0,6})$/.exec(hash);
+  return m ? Number(m[1]) : null;
+}
+
+export type ScriptTab = 'installed' | 'reference' | 'diff';
+
+/** Skript sahifasining tabi: ?tab= qiymati (mavjud bólsa), aks holda farq bólsa — farq, keyin órnatilgan, repodagi. */
+export function scriptTab(param: string | null, d: { installed: string | null; reference: string | null; diff: string }): ScriptTab {
+  const has: Record<ScriptTab, boolean> = { installed: d.installed !== null, reference: d.reference !== null, diff: !!d.diff };
+  if ((param === 'installed' || param === 'reference' || param === 'diff') && has[param]) return param;
+  if (has.diff) return 'diff';
+  return has.installed ? 'installed' : 'reference';
+}
+
+/**
+ * highlight.js HTML ini qatorlarga bóladi: qator oxirida oçiq <span> lar yopiladi va keyingi qatorda qayta oçiladi
+ * (kóp qatorli satr, heredoc). Matndagi `<` va `&` highlight.js da allaqaçon escape qilingan.
+ */
+export function splitHighlighted(html: string): string[] {
+  const lines: string[] = [];
+  const open: string[] = [];
+  let cur = '';
+  for (const tok of html.match(/<span[^>]*>|<\/span>|\n|[^<\n]+|</g) ?? []) {
+    if (tok === '\n') {
+      lines.push(cur + '</span>'.repeat(open.length));
+      cur = open.join('');
+    } else if (tok === '</span>') {
+      if (open.length > 0) {
+        open.pop();
+        cur += tok;
+      }
+    } else if (tok.startsWith('<span')) {
+      open.push(tok);
+      cur += tok;
+    } else {
+      cur += tok;
+    }
+  }
+  lines.push(cur + '</span>'.repeat(open.length));
+  return lines;
+}
+
+/** Fayl oxiridagi bitta \n — bóş qator emas (qator raqamlari `wc -l` bilan bir xil). */
+export const trimFinalNewline = (s: string) => (s.endsWith('\n') ? s.slice(0, -1) : s);
 
 export interface SchemaColumn {
   name: string;
