@@ -123,7 +123,8 @@ export const texts = {
     } as Record<string, string>,
   },
   dev: {
-    noDevbox: "devbox.json yóq — proyekt sessiyasiga «devbox.json yoz» deng.",
+    noDevbox:
+      "devbox.json yóq — proyekt sessiyasiga «slens devbox_guide bo'yiça devbox.json yoz va devbox_check bilan tekşir» deng, keyin commit qilinsin.",
     devboxError: 'devbox.json da xato',
     state: 'Holat',
     states: {
