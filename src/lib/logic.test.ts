@@ -108,7 +108,7 @@ describe('groupSchema', () => {
       ['view', 'public.v_daily', 'day', 'date', 'YES', '', ''],
     ],
   };
-  it('obyekt bo‘yiça guruhlaydi', () => {
+  it('obyekt bóyiça guruhlaydi', () => {
     const g = groupSchema(data);
     expect(g.map((o) => o.obj)).toEqual(['public.users', 'public.v_daily']);
     expect(g[0]?.columns.map((c) => c.name)).toEqual(['id', 'login']);
@@ -154,7 +154,7 @@ describe('yordamçilar', () => {
 });
 
 describe('fmtDetail', () => {
-  it('obyekt, ichki qiymat, oddiy', () => {
+  it('obyekt, içki qiymat, oddiy', () => {
     expect(fmtDetail({ via: 'web', ip: '1.2.3.4' })).toBe('via=web ip=1.2.3.4');
     expect(fmtDetail({ q: { a: 1 }, n: null })).toBe('q={"a":1} n=null');
     expect(fmtDetail(null)).toBe('');

@@ -6,7 +6,7 @@ import { ChunkErrorScreen, ErrorAlert, PageLoader } from './lib/ui';
 import { texts } from './texts';
 
 // Har sahifa — óz bólagi (route lazy). Bólak yuklanmasa — «Yuklab bólmadi — qayta uriniş» (sahifa qayta yuklanadi);
-// xato elementi Shell ičida (menyu kórinib turadi).
+// xato elementi Shell içida (menyu kórinib turadi).
 
 type PageModule = { default: ComponentType };
 const page = (load: () => Promise<PageModule>) => async () => ({ Component: (await load()).default });

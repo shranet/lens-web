@@ -26,7 +26,7 @@ export const texts = {
     retry: 'Qayta uriniş',
   },
   errors: {
-    network: "Server bilan bog'lanib bólmadi",
+    network: "Server bilan boǵlanib bólmadi",
     http: (status: number) => `Server xatosi (${status})`,
     page: 'Sahifada kutilmagan xato',
   },
@@ -66,7 +66,7 @@ export const texts = {
     apply: 'Qóllaş',
     applyTitle: 'db-read.conf ni qóllaş',
     applyConfirm: (server: string) =>
-      `«${server}» serverida óqiş ruxsatlari (deploy_readonly) şu serverdagi hamma proyektlarning db-read.conf i bo'yiça qayta órnatiladi. Davom etilsinmi?`,
+      `«${server}» serverida óqiş ruxsatlari (deploy_readonly) şu serverdagi hamma proyektlarning db-read.conf i bóyiça qayta órnatiladi. Davom etilsinmi?`,
     applyBlocked: {
       no_conf: "db-read.conf yóq",
       conf_error: 'db-read.conf da xato bor',
@@ -124,7 +124,7 @@ export const texts = {
   },
   dev: {
     noDevbox:
-      "devbox.json yóq — proyekt sessiyasiga «slens devbox_guide bo'yiça devbox.json yoz va devbox_check bilan tekşir» deng, keyin commit qilinsin.",
+      "devbox.json yóq — proyekt sessiyasiga «slens devbox_guide bóyiça devbox.json yoz va devbox_check bilan tekşir» deng, keyin commit qilinsin.",
     devboxError: 'devbox.json da xato',
     state: 'Holat',
     states: {
@@ -145,7 +145,7 @@ export const texts = {
     sshCommand: 'SSH buyruǵi',
     sshConfig: '~/.ssh/config uçun',
     startedAt: 'Işga tuşgan',
-    building: "Konteyner yiǵilmoqda, bir necça daqiqa kuting…",
+    building: "Konteyner yiǵilmoqda, bir neça daqiqa kuting…",
     log: 'Log',
     autoStop: (at: string) =>
       `SSH yoki IDE ga ulaniş bólmasa, konteyner taxminan ${at} da avtomatik tóxtaydi (ulaniş bor ekan, muddat uzayib boradi; 2 soat ulanişsiz — tóxtaydi). Fayllar volume larda saqlanib qoladi.`,
@@ -206,13 +206,13 @@ export const texts = {
     mcpJson: "Token bilan (muqobil): .mcp.json (Claude Code) uçun:",
     connectTitle: 'Claude Code ni ulaş',
     connectStep1: 'Terminalda (proyekt papkasida) bajaring:',
-    connectStep2: 'Keyin Claude Code ičida /mcp → slens → Authenticate: brauzer oçiladi, şu panelda «Ruxsat beriş» ni bosing.',
+    connectStep2: 'Keyin Claude Code içida /mcp → slens → Authenticate: brauzer oçiladi, şu panelda «Ruxsat beriş» ni bosing.',
     connectAlt: 'Token bilan ulaş ham mumkin (masalan, brauzer yóq serverda): pastda yangi token yarating — .mcp.json matni kórsatiladi.',
     oauthBadge: 'OAuth',
     oauthHint: 'Claude Code /mcp → Authenticate orqali berilgan ruxsat',
     deleteKeyConfirm: "Şu SSH kalit óçirilsinmi?",
     deleteTokenConfirm: "Şu token bekor qilinsinmi? Uni işlatayotgan AI ulana olmay qoladi.",
-    deleteOAuthConfirm: "Şu ruxsat bekor qilinsinmi? Claude Code qayta Authenticate qilmaguncha ulana olmaydi.",
+    deleteOAuthConfirm: "Şu ruxsat bekor qilinsinmi? Claude Code qayta Authenticate qilmagunça ulana olmaydi.",
     empty: "Hali yóq",
   },
   oauth: {
@@ -226,7 +226,7 @@ export const texts = {
     lifetime: 'Ruxsat Profil → MCP tokenlar bólimida kórinadi va óşa yerda bekor qilinadi.',
     approve: 'Ruxsat beriş',
     deny: 'Rad etiş',
-    badRequest: "Sórov to'liq emas — Claude Code da /mcp → slens → Authenticate ni qaytadan boşlang.",
+    badRequest: "Sórov tóliq emas — Claude Code da /mcp → slens → Authenticate ni qaytadan boşlang.",
     badRedirect: 'Javob manzili xavfsiz emas — yuborilmadi.',
     done: 'Tayyor — Claude Code ga qaytişingiz mumkin. Bu oynani yopsangiz bóladi.',
   },
@@ -265,7 +265,7 @@ export const texts = {
     action: 'Amal',
     ok: 'OK',
     detail: 'Tafsilot',
-    emptyList: "Ro'yxat bóş",
+    emptyList: "Róyxat bóş",
     status: 'Tizim holati',
     agentLink: 'Backend → agent aloqasi',
     agentOk: 'Agent javob beryapti',
@@ -337,7 +337,7 @@ export const texts = {
     scanText:
       "Server óz kalitlarini şunday kórsatdi. Ularni serverning ózida çiqqan natija bilan soliştiring (masalan: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub). Mos kelsa — «Tasdiqlaş».",
     scanEmpty: "Server kalit qaytarmadi.",
-    scanVia: "~/.ssh/config bo'yiça orqali olindi (jump host kaliti shranet ning ~/.ssh/known_hosts idan tekşiriladi)",
+    scanVia: "~/.ssh/config bóyiça orqali olindi (jump host kaliti shranet ning ~/.ssh/known_hosts idan tekşiriladi)",
     keyType: 'Turi',
     fingerprint: 'SHA256 fingerprint',
     trusted: 'Host kaliti tasdiqlandi',

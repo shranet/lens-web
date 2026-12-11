@@ -1,4 +1,4 @@
-// Mantine ning PostCSS presetlari (rem/breakpoint funksiyalari) — SCSS modullarida ham ishlaydi.
+// Mantine ning PostCSS presetlari (rem/breakpoint funksiyalari) — SCSS modullarida ham işlaydi.
 module.exports = {
   plugins: {
     'postcss-preset-mantine': {},

@@ -5,12 +5,12 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 // Eski WebView lar (global qoida "old browsers"): legacy bólaklar + polyfill lar; eng past muhit — package.json
-// "browserslist" (Chrome/Android WebView 61+, iOS Safari 12+). Build oxirida es-check şu ro'yxat bo'yiça tekşiradi.
+// "browserslist" (Chrome/Android WebView 61+, iOS Safari 12+). Build oxirida es-check şu róyxat bóyiça tekşiradi.
 export default defineConfig({
   plugins: [react(), legacy({ modernPolyfills: true, renderLegacyChunks: true })],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
-    // Mantine bitta vendor bólak (~115 kB gzip) — ogohlantiriş chegarasi undan yuqori.
+    // Mantine bitta vendor bólak (~115 kB gzip) — ogohlantiriş çegarasi undan yuqori.
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {

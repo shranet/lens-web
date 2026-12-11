@@ -4,7 +4,7 @@
 	admin off
 	auto_https off
 	# Oldida long-router (long.uz, PVDS tunneli) yoki Tailscale: rootless docker da manba IP doim xususiy tarmoqdan.
-	# PVDS qóygan X-Real-IP va X-Forwarded-Proto: https şu proksilardan saqlanadi (cookie Secure, login cheklovi).
+	# PVDS qóygan X-Real-IP va X-Forwarded-Proto: https şu proksilardan saqlanadi (cookie Secure, login çeklovi).
 	servers {
 		trusted_proxies static private_ranges 100.64.0.0/10
 		client_ip_headers X-Real-IP X-Forwarded-For
@@ -37,7 +37,7 @@
 		}
 	}
 
-	# Boşqa .well-known yóllari — 404 (SPA index.html 200 bilan qaytsa, mijozlar uni JSON deb o'qib adaşadi).
+	# Boşqa .well-known yóllari — 404 (SPA index.html 200 bilan qaytsa, mijozlar uni JSON deb óqib adaşadi).
 	handle /.well-known/* {
 		respond 404
 	}

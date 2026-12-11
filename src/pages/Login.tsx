@@ -6,7 +6,7 @@ import { useLogin, useMe } from '@/lib/session';
 import { PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
 
-/** Faqat panel ičidagi yól (open redirect yóq). */
+/** Faqat panel içidagi yól (open redirect yóq). */
 function safeNext(v: string | null): string {
   return v && v.startsWith('/') && !v.startsWith('//') ? v : '/';
 }

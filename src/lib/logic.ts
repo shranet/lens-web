@@ -135,7 +135,7 @@ export interface SchemaObject {
   columns: SchemaColumn[];
 }
 
-/** Sxema qatorlarini (tur, obj, name, typ, nullable, def, cmt) obyekt bo'yiça guruhlaydi; tartib — kelgan tartib. */
+/** Sxema qatorlarini (tur, obj, name, typ, nullable, def, cmt) obyekt bóyiça guruhlaydi; tartib — kelgan tartib. */
 export function groupSchema(data: Rows): SchemaObject[] {
   const idx = (name: string) => data.columns.indexOf(name);
   const iTur = idx('tur');
@@ -162,7 +162,7 @@ export function groupSchema(data: Rows): SchemaObject[] {
   return Array.from(byObj.values());
 }
 
-/** Qidiriş: obyekt nomi yoki ustun nomi bo'yiça (katta-kiçik harf farqsiz). */
+/** Qidiriş: obyekt nomi yoki ustun nomi bóyiça (katta-kiçik harf farqsiz). */
 export function filterSchema(objs: SchemaObject[], q: string): SchemaObject[] {
   const s = q.trim().toLowerCase();
   if (!s) return objs;
@@ -177,7 +177,7 @@ export function filterSchema(objs: SchemaObject[], q: string): SchemaObject[] {
   return out;
 }
 
-/** MCP server nomi Claude Code da (`lens` — boşqa MCP server bilan to'qnaşadi). */
+/** MCP server nomi Claude Code da (`lens` — boşqa MCP server bilan tóqnaşadi). */
 export const mcpServerName = 'slens';
 
 /** Asosiy ulaniş (OAuth): şu buyruq, keyin Claude Code da /mcp → slens → Authenticate. */
@@ -211,7 +211,7 @@ export function parseAuthorize(search: string): { params: AuthorizeParams; missi
 }
 
 /**
- * Backend qaytargan redirect — faqat loopback http (Claude Code ning lokal porti). Boşqa manzilga hech qaçon
+ * Backend qaytargan redirect — faqat loopback http (Claude Code ning lokal porti). Boşqa manzilga heç qaçon
  * yuborilmaydi (backend ham tekşiradi; bu — ikkinçi qatlam).
  */
 export function isLoopbackRedirect(raw: string): boolean {
@@ -261,7 +261,7 @@ export function clampLines(n: number | string): number {
   return Math.min(1000, Math.max(1, Math.round(v)));
 }
 
-/** Audit tafsiloti (backend JSON obyekt yuboradi): `kalit=qiymat` qatori; ichki obyekt/massiv — JSON. */
+/** Audit tafsiloti (backend JSON obyekt yuboradi): `kalit=qiymat` qatori; içki obyekt/massiv — JSON. */
 export function fmtDetail(v: unknown): string {
   if (v === null || v === undefined) return '';
   if (typeof v !== 'object') return String(v);

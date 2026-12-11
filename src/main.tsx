@@ -45,5 +45,5 @@ createRoot(root).render(
 );
 // index.html dagi işga tuşiş tekşiruvi bundan keyin xabar kórsatmaydi.
 window.__slensMounted = true;
-// Bosh sahifa bólagi — sessiya tekşiruvi bilan parallel (birinçi ekran tezroq).
+// Boş sahifa bólagi — sessiya tekşiruvi bilan parallel (birinçi ekran tezroq).
 void loadProjects().catch(() => undefined);
