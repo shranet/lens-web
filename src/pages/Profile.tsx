@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { ActionIcon, Alert, Badge, Button, Group, Paper, PasswordInput, ScrollArea, Stack, Table, Text, TextInput, Title } from '@mantine/core';
-import { modals } from '@mantine/modals';
-import { IconKey, IconTrash } from '@tabler/icons-react';
+import { ActionIcon, Button, Group, Paper, PasswordInput, ScrollArea, Stack, Table, Text, Title } from '@mantine/core';
+import { IconTrash } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { del, get, post, put, seg } from '@/lib/api';
-import { fmtTime, mcpAddCommand, mcpJson } from '@/lib/logic';
+import { del, get, put, seg } from '@/lib/api';
+import { fmtTime, mcpAddCommand } from '@/lib/logic';
 import { notifyOk } from '@/lib/session';
 import type { Token } from '@/lib/types';
 import { CopyBlock, ErrorAlert, PageLoader, confirmAction } from '@/lib/ui';
@@ -64,7 +63,7 @@ function PasswordForm() {
   );
 }
 
-/** Asosiy ulaniş — OAuth: bitta buyruq va /mcp → Authenticate; token — muqobil. */
+/** Ulaniş — faqat OAuth: bitta buyruq va /mcp → Authenticate. */
 function Connect() {
   return (
     <Paper withBorder p="md">
@@ -74,45 +73,15 @@ function Connect() {
       <Stack gap="sm">
         <CopyBlock label={texts.profile.connectStep1} value={mcpAddCommand(window.location.origin)} />
         <Text size="sm">{texts.profile.connectStep2}</Text>
-        <Text size="sm" c="dimmed">
-          {texts.profile.connectAlt}
-        </Text>
       </Stack>
     </Paper>
   );
-}
-
-function showNewToken(token: string) {
-  modals.open({
-    title: texts.profile.tokenNew,
-    size: 'lg',
-    closeOnClickOutside: false,
-    children: (
-      <Stack gap="sm">
-        <Alert color="yellow">{texts.profile.tokenShownOnce}</Alert>
-        <CopyBlock value={token} />
-        <CopyBlock label={texts.profile.mcpJson} value={mcpJson(window.location.origin, token)} />
-        <Group justify="flex-end">
-          <Button onClick={() => modals.closeAll()}>{texts.common.close}</Button>
-        </Group>
-      </Stack>
-    ),
-  });
 }
 
 function Tokens() {
   const qc = useQueryClient();
   const key = ['tokens'];
   const q = useQuery({ queryKey: key, queryFn: () => get<Token[]>('/me/tokens') });
-  const [name, setName] = useState('');
-  const create = useMutation({
-    mutationFn: () => post<{ id: number; token: string }>('/me/tokens', { name: name.trim() }),
-    onSuccess: (r) => {
-      setName('');
-      void qc.invalidateQueries({ queryKey: key });
-      showNewToken(r.token);
-    },
-  });
   const remove = useMutation({
     mutationFn: (id: number) => del<unknown>(`/me/tokens/${seg(id)}`),
     onSuccess: () => {
@@ -131,7 +100,7 @@ function Tokens() {
         <ErrorAlert error={q.error} onRetry={() => void q.refetch()} />
       ) : q.data.length === 0 ? (
         <Text size="sm" c="dimmed" mb="sm">
-          {texts.profile.empty}
+          {texts.profile.noGrants}
         </Text>
       ) : (
         <ScrollArea type="auto" mb="sm">
@@ -149,14 +118,7 @@ function Tokens() {
               {q.data.map((t) => (
                 <Table.Tr key={t.id}>
                   <Table.Td>
-                    <Group gap={6} wrap="nowrap">
-                      <span>{t.name}</span>
-                      {t.oauth && (
-                        <Badge size="xs" variant="light" title={texts.profile.oauthHint}>
-                          {texts.profile.oauthBadge}
-                        </Badge>
-                      )}
-                    </Group>
+                    {t.name}
                   </Table.Td>
                   <Table.Td ff="monospace" fz="xs">
                     {t.prefix}…
@@ -171,7 +133,7 @@ function Tokens() {
                       onClick={() =>
                         confirmAction({
                           title: texts.common.del,
-                          text: t.oauth ? texts.profile.deleteOAuthConfirm : texts.profile.deleteTokenConfirm,
+                          text: texts.profile.deleteOAuthConfirm,
                           label: texts.common.del,
                           danger: true,
                           onConfirm: () => remove.mutate(t.id),
@@ -187,19 +149,6 @@ function Tokens() {
           </Table>
         </ScrollArea>
       )}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (name.trim()) create.mutate();
-        }}
-      >
-        <Group align="flex-end" gap="sm">
-          <TextInput label={texts.profile.tokenName} value={name} onChange={(e) => setName(e.currentTarget.value)} w={260} />
-          <Button type="submit" leftSection={<IconKey size={16} />} disabled={!name.trim()} loading={create.isPending}>
-            {texts.profile.tokenNew}
-          </Button>
-        </Group>
-      </form>
     </Paper>
   );
 }

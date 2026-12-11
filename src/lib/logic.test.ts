@@ -18,7 +18,6 @@ import {
   isLoopbackRedirect,
   isRunShortcut,
   mcpAddCommand,
-  mcpJson,
   parseAuthorize,
   needsApply,
   scriptsProblems,
@@ -124,11 +123,6 @@ describe('groupSchema', () => {
 });
 
 describe('yordamçilar', () => {
-  it('mcpJson', () => {
-    const cfg = JSON.parse(mcpJson('http://ubuntupc:8790', 'slens_x'));
-    expect(Object.keys(cfg.mcpServers)).toEqual(['slens']);
-    expect(cfg.mcpServers.slens).toEqual({ type: 'http', url: 'http://ubuntupc:8790/mcp', headers: { Authorization: 'Bearer slens_x' } });
-  });
   it('mcpAddCommand', () => {
     expect(mcpAddCommand('https://long.uz')).toBe('claude mcp add --transport http slens https://long.uz/mcp');
   });

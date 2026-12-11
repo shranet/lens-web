@@ -185,12 +185,6 @@ export function mcpAddCommand(origin: string): string {
   return `claude mcp add --transport http ${mcpServerName} ${origin}/mcp`;
 }
 
-/** Muqobil: şaxsiy token bilan tayyor .mcp.json matni. */
-export function mcpJson(origin: string, token: string): string {
-  const cfg = { mcpServers: { [mcpServerName]: { type: 'http', url: `${origin}/mcp`, headers: { Authorization: `Bearer ${token}` } } } };
-  return JSON.stringify(cfg, null, 2);
-}
-
 /** /authorize sahifasi backend ga óz holiça uzatadigan OAuth parametrlari. */
 export const authorizeKeys = ['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource'] as const;
 
