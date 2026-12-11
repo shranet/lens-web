@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { ActionIcon, Alert, Button, Group, Paper, PasswordInput, ScrollArea, Stack, Table, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { ActionIcon, Alert, Badge, Button, Group, Paper, PasswordInput, ScrollArea, Stack, Table, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { IconKey, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, get, post, put, seg } from '@/lib/api';
-import { fmtTime, mcpJson } from '@/lib/logic';
+import { fmtTime, mcpAddCommand, mcpJson } from '@/lib/logic';
 import { notifyOk } from '@/lib/session';
 import type { SshKey, Token } from '@/lib/types';
 import { CopyBlock, ErrorAlert, PageLoader, confirmAction } from '@/lib/ui';
@@ -15,6 +15,7 @@ export default function Profile() {
     <Stack maw={960}>
       <Title order={3}>{texts.profile.title}</Title>
       <PasswordForm />
+      <Connect />
       <SshKeys />
       <Tokens />
     </Stack>
@@ -60,6 +61,24 @@ function PasswordForm() {
           </Group>
         </Stack>
       </form>
+    </Paper>
+  );
+}
+
+/** Asosiy ulaniş — OAuth: bitta buyruq va /mcp → Authenticate; token — muqobil. */
+function Connect() {
+  return (
+    <Paper withBorder p="md">
+      <Title order={5} mb="sm">
+        {texts.profile.connectTitle}
+      </Title>
+      <Stack gap="sm">
+        <CopyBlock label={texts.profile.connectStep1} value={mcpAddCommand(window.location.origin)} />
+        <Text size="sm">{texts.profile.connectStep2}</Text>
+        <Text size="sm" c="dimmed">
+          {texts.profile.connectAlt}
+        </Text>
+      </Stack>
     </Paper>
   );
 }
@@ -220,7 +239,16 @@ function Tokens() {
             <Table.Tbody>
               {q.data.map((t) => (
                 <Table.Tr key={t.id}>
-                  <Table.Td>{t.name}</Table.Td>
+                  <Table.Td>
+                    <Group gap={6} wrap="nowrap">
+                      <span>{t.name}</span>
+                      {t.oauth && (
+                        <Badge size="xs" variant="light" title={texts.profile.oauthHint}>
+                          {texts.profile.oauthBadge}
+                        </Badge>
+                      )}
+                    </Group>
+                  </Table.Td>
                   <Table.Td ff="monospace" fz="xs">
                     {t.prefix}…
                   </Table.Td>
@@ -232,7 +260,13 @@ function Tokens() {
                       color="red"
                       aria-label={texts.common.del}
                       onClick={() =>
-                        confirmAction({ title: texts.common.del, text: texts.profile.deleteTokenConfirm, label: texts.common.del, danger: true, onConfirm: () => remove.mutate(t.id) })
+                        confirmAction({
+                          title: texts.common.del,
+                          text: t.oauth ? texts.profile.deleteOAuthConfirm : texts.profile.deleteTokenConfirm,
+                          label: texts.common.del,
+                          danger: true,
+                          onConfirm: () => remove.mutate(t.id),
+                        })
                       }
                     >
                       <IconTrash size={16} />

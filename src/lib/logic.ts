@@ -177,10 +177,51 @@ export function filterSchema(objs: SchemaObject[], q: string): SchemaObject[] {
   return out;
 }
 
-/** Claude Code uçun tayyor .mcp.json matni. */
+/** MCP server nomi Claude Code da (`lens` — boşqa MCP server bilan to'qnaşadi). */
+export const mcpServerName = 'slens';
+
+/** Asosiy ulaniş (OAuth): şu buyruq, keyin Claude Code da /mcp → slens → Authenticate. */
+export function mcpAddCommand(origin: string): string {
+  return `claude mcp add --transport http ${mcpServerName} ${origin}/mcp`;
+}
+
+/** Muqobil: şaxsiy token bilan tayyor .mcp.json matni. */
 export function mcpJson(origin: string, token: string): string {
-  const cfg = { mcpServers: { lens: { type: 'http', url: `${origin}/mcp`, headers: { Authorization: `Bearer ${token}` } } } };
+  const cfg = { mcpServers: { [mcpServerName]: { type: 'http', url: `${origin}/mcp`, headers: { Authorization: `Bearer ${token}` } } } };
   return JSON.stringify(cfg, null, 2);
+}
+
+/** /authorize sahifasi backend ga óz holiça uzatadigan OAuth parametrlari. */
+export const authorizeKeys = ['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource'] as const;
+
+export type AuthorizeParams = Record<(typeof authorizeKeys)[number], string>;
+
+const requiredAuthorizeKeys = ['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method'] as const;
+
+/**
+ * Rozilik sahifasi parametrlari (?…): majburiylari bóş bólsa — `missing` da (sahifa xato kórsatadi, backend ga bormaydi).
+ * Takroriy parametr — birinçisi (backend /oauth/authorize takrorni allaqaçon rad etgan).
+ */
+export function parseAuthorize(search: string): { params: AuthorizeParams; missing: string[] } {
+  const q = new URLSearchParams(search);
+  const params = {} as AuthorizeParams;
+  for (const k of authorizeKeys) params[k] = q.get(k) ?? '';
+  const missing = requiredAuthorizeKeys.filter((k) => !params[k]);
+  return { params, missing };
+}
+
+/**
+ * Backend qaytargan redirect — faqat loopback http (Claude Code ning lokal porti). Boşqa manzilga hech qaçon
+ * yuborilmaydi (backend ham tekşiradi; bu — ikkinçi qatlam).
+ */
+export function isLoopbackRedirect(raw: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return false;
+  }
+  return u.protocol === 'http:' && !u.username && !u.password && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
 }
 
 export function sshCommand(host: string, port: number | undefined): string {

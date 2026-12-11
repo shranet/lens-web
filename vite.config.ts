@@ -30,6 +30,8 @@ export default defineConfig({
     proxy: {
       '/api': process.env.VITE_PROXY_TARGET ?? 'http://localhost:8080',
       '/mcp': process.env.VITE_PROXY_TARGET ?? 'http://localhost:8080',
+      '/oauth': process.env.VITE_PROXY_TARGET ?? 'http://localhost:8080',
+      '/.well-known': process.env.VITE_PROXY_TARGET ?? 'http://localhost:8080',
     },
   },
   test: {

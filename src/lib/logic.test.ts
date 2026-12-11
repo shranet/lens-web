@@ -15,8 +15,11 @@ import {
   hostPort,
   isChunkError,
   isIPv4,
+  isLoopbackRedirect,
   isRunShortcut,
+  mcpAddCommand,
   mcpJson,
+  parseAuthorize,
   needsApply,
   scriptsProblems,
   serverState,
@@ -124,7 +127,11 @@ describe('groupSchema', () => {
 describe('yordamçilar', () => {
   it('mcpJson', () => {
     const cfg = JSON.parse(mcpJson('http://ubuntupc:8790', 'slens_x'));
-    expect(cfg.mcpServers.lens).toEqual({ type: 'http', url: 'http://ubuntupc:8790/mcp', headers: { Authorization: 'Bearer slens_x' } });
+    expect(Object.keys(cfg.mcpServers)).toEqual(['slens']);
+    expect(cfg.mcpServers.slens).toEqual({ type: 'http', url: 'http://ubuntupc:8790/mcp', headers: { Authorization: 'Bearer slens_x' } });
+  });
+  it('mcpAddCommand', () => {
+    expect(mcpAddCommand('https://long.uz')).toBe('claude mcp add --transport http slens https://long.uz/mcp');
   });
   it('sshCommand', () => {
     expect(sshCommand('100.64.192.72', 22001)).toBe('ssh -p 22001 root@100.64.192.72');
@@ -217,5 +224,42 @@ describe('highlightLines', () => {
     expect(lines[3]).toContain('hljs-deletion');
     expect(lines[4]).toContain('hljs-addition');
     expect(lines[4]).toContain('&lt;y&gt;');
+  });
+});
+
+describe('OAuth rozilik', () => {
+  const full =
+    '?response_type=code&client_id=slensc_abc&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&code_challenge=x' +
+    '&code_challenge_method=S256&state=s%20t&scope=mcp&resource=https%3A%2F%2Flong.uz%2Fmcp';
+  it('parseAuthorize: hamma parametr', () => {
+    const { params, missing } = parseAuthorize(full);
+    expect(missing).toEqual([]);
+    expect(params).toEqual({
+      response_type: 'code',
+      client_id: 'slensc_abc',
+      redirect_uri: 'http://localhost:5555/callback',
+      code_challenge: 'x',
+      code_challenge_method: 'S256',
+      state: 's t',
+      scope: 'mcp',
+      resource: 'https://long.uz/mcp',
+    });
+  });
+  it('parseAuthorize: yóq majburiylar, ixtiyoriylar bóş', () => {
+    const { params, missing } = parseAuthorize('?client_id=a&client_id=b&foo=1');
+    expect(params.client_id).toBe('a');
+    expect(params.state).toBe('');
+    expect('foo' in params).toBe(false);
+    expect(missing).toEqual(['response_type', 'redirect_uri', 'code_challenge', 'code_challenge_method']);
+  });
+  it('isLoopbackRedirect', () => {
+    expect(isLoopbackRedirect('http://localhost:5555/callback?code=x&state=y')).toBe(true);
+    expect(isLoopbackRedirect('http://127.0.0.1:1/cb')).toBe(true);
+    expect(isLoopbackRedirect('http://[::1]:8080/cb')).toBe(true);
+    expect(isLoopbackRedirect('https://localhost/cb')).toBe(false);
+    expect(isLoopbackRedirect('http://localhost.evil.example/cb')).toBe(false);
+    expect(isLoopbackRedirect('http://user@localhost/cb')).toBe(false);
+    expect(isLoopbackRedirect('javascript:alert(1)')).toBe(false);
+    expect(isLoopbackRedirect('/relative')).toBe(false);
   });
 });

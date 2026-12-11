@@ -29,6 +29,13 @@ export const router = createBrowserRouter([
     HydrateFallback: PageLoader,
   },
   {
+    // OAuth rozilik (Claude Code /mcp → Authenticate): menyusiz, óz kiriş tekşiruvi bilan.
+    path: '/authorize',
+    lazy: page(() => import('./pages/Authorize')),
+    errorElement: <RouteError />,
+    HydrateFallback: PageLoader,
+  },
+  {
     path: '/',
     element: <Shell />,
     HydrateFallback: PageLoader,

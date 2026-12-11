@@ -18,6 +18,15 @@ export interface Token {
   prefix: string;
   created_at: string;
   last_used_at: string | null;
+  /** OAuth ruxsati (Claude Code /mcp → Authenticate); nom — mijoz nomi. */
+  oauth: boolean;
+}
+
+/** /api/oauth/check javobi. */
+export interface OAuthClientInfo {
+  client_id: string;
+  client_name: string;
+  redirect_uri: string;
 }
 
 export interface ProjectListItem {

@@ -1,4 +1,4 @@
-# SPA ni beradi va /api, /mcp ni backend ga proksilaydi (bir domen: CORS yóq, cookie sessiya şu domenda).
+# SPA ni beradi va /api, /mcp, /oauth, OAuth .well-known ni backend ga proksilaydi (bir domen: CORS yóq, cookie sessiya şu domenda).
 #   API_UPSTREAM  backend manzili (standart backend:8080, compose dagi servis nomi)
 {
 	admin off
@@ -26,13 +26,20 @@
 		-Server
 	}
 
-	@backend path /api/* /mcp /mcp/*
+	# MCP OAuth (Claude Code /mcp → Authenticate): metadata, DCR, authorize, token, revoke — backend da; rozilik
+	# sahifasi esa SPA dagi /authorize.
+	@backend path /api/* /mcp /mcp/* /oauth/* /.well-known/oauth-protected-resource* /.well-known/oauth-authorization-server*
 	handle @backend {
 		# MCP javoblari oqim bólişi mumkin — bufersiz.
 		reverse_proxy {$API_UPSTREAM:backend:8080} {
 			header_up X-Real-IP {client_ip}
 			flush_interval -1
 		}
+	}
+
+	# Boşqa .well-known yóllari — 404 (SPA index.html 200 bilan qaytsa, mijozlar uni JSON deb o'qib adaşadi).
+	handle /.well-known/* {
+		respond 404
 	}
 
 	handle /assets/* {
