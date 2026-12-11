@@ -112,6 +112,18 @@ export interface AdminDev {
   last_active_at: string;
 }
 
+export interface HealthCheck {
+  name: string;
+  ok: boolean;
+  detail: string;
+}
+
+export interface AdminStatus {
+  agent_ok: boolean;
+  agent_error: string;
+  checks: HealthCheck[];
+}
+
 export interface AuditItem {
   id: number;
   at: string;

@@ -1,6 +1,6 @@
 import { AppShell, Burger, Button, Group, Loader, NavLink, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconActivity, IconBox, IconFolders, IconListDetails, IconLogout, IconUser, IconUsers } from '@tabler/icons-react';
+import { IconActivity, IconBox, IconFolders, IconHeartbeat, IconListDetails, IconLogout, IconUser, IconUsers } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigation } from 'react-router-dom';
 import { useLogout, useMe } from './lib/session';
@@ -62,6 +62,7 @@ export function Shell() {
             <Text size="xs" c="dimmed" tt="uppercase" fw={600} mt="md" mb={4} px="sm">
               {texts.nav.admin}
             </Text>
+            {item('/admin/status', texts.nav.status, <IconHeartbeat size={18} />)}
             {item('/admin/users', texts.nav.users, <IconUsers size={18} />)}
             {item('/admin/projects', texts.nav.adminProjects, <IconBox size={18} />)}
             {item('/admin/dev', texts.nav.adminDev, <IconActivity size={18} />)}
