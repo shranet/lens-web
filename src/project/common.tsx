@@ -1,8 +1,9 @@
-import { Alert, Badge, Button, Tooltip } from '@mantine/core';
+import { Alert, Badge, Button, ScrollArea, Stack, Text, Tooltip } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import { IconShieldCheck } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { post, seg } from '@/lib/api';
-import { applyStatus, dbApplyBlock, serverState } from '@/lib/logic';
+import { applyStatus, dbApplyBlock, lineDiff, serverState } from '@/lib/logic';
 import type { DbConf, LogConf, ProjectDetail } from '@/lib/types';
 import { notifyOk } from '@/lib/session';
 import { confirmAction, openOutputModal } from '@/lib/ui';
@@ -57,10 +58,19 @@ export function ApplyButton({ project }: { project: ProjectDetail }) {
       disabled={!!block}
       onClick={() =>
         project.server &&
-        confirmAction({
+        modals.openConfirmModal({
           title: texts.project.applyTitle,
-          text: texts.project.applyConfirm(project.server.name),
-          label: texts.project.apply,
+          size: 'xl',
+          children: (
+            <Stack gap="xs">
+              <Text size="sm">{texts.project.applyConfirm(project.server.name)}</Text>
+              <Text size="sm" fw={600}>
+                {project.db_conf.applied_text === null ? texts.project.applyDiffFirst : texts.project.applyDiff}
+              </Text>
+              <ConfDiff before={project.db_conf.applied_text ?? ''} after={project.db_conf.text} />
+            </Stack>
+          ),
+          labels: { confirm: texts.project.apply, cancel: texts.common.cancel },
           onConfirm: () => m.mutate(),
         })
       }
@@ -105,5 +115,28 @@ export function LogApplyButton({ folder, conf }: { folder: string; conf: LogConf
     >
       {texts.project.apply}
     </Button>
+  );
+}
+
+/** Qóllangan va yangi matn farqi: + qóşilgan, - óçgan qatorlar (ózgarmaganlar ham — kontekst uçun). */
+function ConfDiff({ before, after }: { before: string; after: string }) {
+  const lines = lineDiff(before, after);
+  if (!lines.some((l) => l.op !== ' ')) {
+    return (
+      <Text size="sm" c="dimmed">
+        {texts.project.applyNoDiff}
+      </Text>
+    );
+  }
+  return (
+    <ScrollArea.Autosize mah="50vh" type="auto">
+      <pre className="log-box">
+        {lines.map((l, i) => (
+          <div key={i} className={l.op === '+' ? 'diff-add' : l.op === '-' ? 'diff-del' : undefined}>
+            {`${l.op} ${l.text}`}
+          </div>
+        ))}
+      </pre>
+    </ScrollArea.Autosize>
   );
 }

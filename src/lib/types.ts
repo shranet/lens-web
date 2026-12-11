@@ -44,6 +44,8 @@ export interface DbConf {
   text: string;
   applied_sha: string | null;
   applied_at: string | null;
+  /** Qóllangan matn — «Qóllaş» oynasida yangi matn bilan diff uçun. */
+  applied_text: string | null;
 }
 
 /** log-read.conf: git dagi (project, sha) va admin qóllagan (applied_*); loglar faqat applied_project bilan. */

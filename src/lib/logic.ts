@@ -260,3 +260,51 @@ export function fmtDetail(v: unknown): string {
     .map(([k, x]) => `${k}=${x !== null && typeof x === 'object' ? JSON.stringify(x) : String(x)}`)
     .join(' ');
 }
+
+export type DiffOp = ' ' | '+' | '-';
+export interface DiffLine {
+  op: DiffOp;
+  text: string;
+}
+
+/** lineDiff jadvali çegarasi (qatorlar kópaytmasi): undan katta fayllarda — hammasi óçgan, keyin hammasi qóşilgan. */
+const maxDiffCells = 4_000_000;
+
+/** Qatorma-qator diff (eng uzun umumiy ketma-ketlik): eski → yangi. Oxirgi bóş qator hisobga olinmaydi. */
+export function lineDiff(oldText: string, newText: string): DiffLine[] {
+  const split = (t: string) => (t === '' ? [] : trimFinalNewline(t).split('\n'));
+  const a = split(oldText);
+  const b = split(newText);
+  if (a.length * b.length > maxDiffCells) {
+    return [...a.map((text) => ({ op: '-' as const, text })), ...b.map((text) => ({ op: '+' as const, text }))];
+  }
+  // lcs[i * w + j] — a[i..] va b[j..] ning eng uzun umumiy qismi uzunligi (tekis jadval).
+  const w = b.length + 1;
+  const lcs = new Int32Array((a.length + 1) * w);
+  const at = (i: number, j: number) => lcs[i * w + j] ?? 0;
+  a.forEach((_, ri) => {
+    const i = a.length - 1 - ri;
+    for (let j = b.length - 1; j >= 0; j--) {
+      lcs[i * w + j] = a[i] === b[j] ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1));
+    }
+  });
+  const out: DiffLine[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    const x = a[i];
+    const y = b[j];
+    if (x !== undefined && x === y) {
+      out.push({ op: ' ', text: x });
+      i++;
+      j++;
+    } else if (x !== undefined && (y === undefined || at(i + 1, j) >= at(i, j + 1))) {
+      out.push({ op: '-', text: x });
+      i++;
+    } else if (y !== undefined) {
+      out.push({ op: '+', text: y });
+      j++;
+    }
+  }
+  return out;
+}

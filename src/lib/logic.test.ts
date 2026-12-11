@@ -5,6 +5,7 @@ import {
   scriptTab,
   splitHighlighted,
   trimFinalNewline,
+  lineDiff,
   applyStatus,
   clampLines,
   dbApplyBlock,
@@ -190,6 +191,17 @@ describe('skript kóriş', () => {
     ]);
     expect(splitHighlighted('a &lt; b\n\nc')).toEqual(['a &lt; b', '', 'c']);
     expect(splitHighlighted('x</span>y')).toEqual(['xy']);
+  });
+  it('lineDiff', () => {
+    expect(lineDiff('db a\nhide a public.u.p\n', 'db a\nhide a public.u.t\nview a public.v\n')).toEqual([
+      { op: ' ', text: 'db a' },
+      { op: '-', text: 'hide a public.u.p' },
+      { op: '+', text: 'hide a public.u.t' },
+      { op: '+', text: 'view a public.v' },
+    ]);
+    expect(lineDiff('', 'db a\n')).toEqual([{ op: '+', text: 'db a' }]);
+    expect(lineDiff('db a\n', '')).toEqual([{ op: '-', text: 'db a' }]);
+    expect(lineDiff('x\n', 'x\n')).toEqual([{ op: ' ', text: 'x' }]);
   });
   it('trimFinalNewline', () => {
     expect(trimFinalNewline('a\nb\n')).toBe('a\nb');

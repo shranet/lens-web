@@ -65,6 +65,9 @@ export const texts = {
     applied: 'Qóllangan',
     apply: 'Qóllaş',
     applyTitle: 'db-read.conf ni qóllaş',
+    applyDiff: 'Hozir qóllangan versiyadan farqi (+ qóşiladi, - olib taşlanadi):',
+    applyDiffFirst: 'Birinçi marta qóllanadi — hamma qatorlar yangi:',
+    applyNoDiff: 'Qóllangan versiya bilan bir xil.',
     applyConfirm: (server: string) =>
       `«${server}» serverida óqiş ruxsatlari (deploy_readonly) şu serverdagi hamma proyektlarning db-read.conf i bóyiça qayta órnatiladi. Davom etilsinmi?`,
     applyBlocked: {

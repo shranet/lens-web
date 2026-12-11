@@ -28,6 +28,14 @@
   word-break: break-all;
 }
 
+/* «Qóllaş» oynasidagi diff: qóşilgan va óçgan qatorlar (Mantine rang tokenlari). */
+.diff-add {
+  background: var(--mantine-color-green-light);
+}
+.diff-del {
+  background: var(--mantine-color-red-light);
+}
+
 .log-box {
   margin: 0;
   padding: 8px 10px;
