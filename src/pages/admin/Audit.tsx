@@ -1,7 +1,7 @@
 import { Badge, Button, Center, Group, ScrollArea, Table, Text, Title } from '@mantine/core';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { get } from '@/lib/api';
-import { fmtTime } from '@/lib/logic';
+import { fmtDetail, fmtTime } from '@/lib/logic';
 import type { AuditItem } from '@/lib/types';
 import { ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
@@ -59,8 +59,8 @@ export default function Audit() {
                       </Badge>
                     </Table.Td>
                     <Table.Td>
-                      <Text size="xs" ff="monospace" lineClamp={3} title={a.detail}>
-                        {a.detail}
+                      <Text size="xs" ff="monospace" lineClamp={3} title={fmtDetail(a.detail)}>
+                        {fmtDetail(a.detail)}
                       </Text>
                     </Table.Td>
                   </Table.Tr>

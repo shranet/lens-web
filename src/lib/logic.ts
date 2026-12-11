@@ -117,3 +117,13 @@ export function clampLines(n: number | string): number {
   if (!Number.isFinite(v)) return 200;
   return Math.min(1000, Math.max(1, Math.round(v)));
 }
+
+/** Audit tafsiloti (backend JSON obyekt yuboradi): `kalit=qiymat` qatori; ichki obyekt/massiv — JSON. */
+export function fmtDetail(v: unknown): string {
+  if (v === null || v === undefined) return '';
+  if (typeof v !== 'object') return String(v);
+  if (Array.isArray(v)) return JSON.stringify(v);
+  return Object.entries(v as Record<string, unknown>)
+    .map(([k, x]) => `${k}=${x !== null && typeof x === 'object' ? JSON.stringify(x) : String(x)}`)
+    .join(' ');
+}

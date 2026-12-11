@@ -131,5 +131,5 @@ export interface AuditItem {
   folder: string;
   action: string;
   ok: boolean;
-  detail: string;
+  detail: unknown;
 }

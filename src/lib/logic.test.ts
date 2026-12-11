@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyStatus, clampLines, filterSchema, groupSchema, isChunkError, isRunShortcut, mcpJson, needsApply, sshCommand } from './logic';
+import { applyStatus, clampLines, fmtDetail, filterSchema, groupSchema, isChunkError, isRunShortcut, mcpJson, needsApply, sshCommand } from './logic';
 
 describe('applyStatus', () => {
   const conf = { present: true, error: '', sha: 'abc' };
@@ -62,5 +62,15 @@ describe('yordamçilar', () => {
     expect(clampLines(5000)).toBe(1000);
     expect(clampLines(0)).toBe(1);
     expect(clampLines('abc')).toBe(200);
+  });
+});
+
+describe('fmtDetail', () => {
+  it('obyekt, ichki qiymat, oddiy', () => {
+    expect(fmtDetail({ via: 'web', ip: '1.2.3.4' })).toBe('via=web ip=1.2.3.4');
+    expect(fmtDetail({ q: { a: 1 }, n: null })).toBe('q={"a":1} n=null');
+    expect(fmtDetail(null)).toBe('');
+    expect(fmtDetail('matn')).toBe('matn');
+    expect(fmtDetail([1, 2])).toBe('[1,2]');
   });
 });
