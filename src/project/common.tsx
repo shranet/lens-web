@@ -1,37 +1,17 @@
-import { Badge, Button, Code, ScrollArea, Select, Stack, Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { Alert, Badge, Button, Tooltip } from '@mantine/core';
 import { IconShieldCheck } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { post, seg } from '@/lib/api';
-import { applyStatus } from '@/lib/logic';
-import type { DbConf, LogConf, ProjectDetail, Target } from '@/lib/types';
+import { applyStatus, dbApplyBlock, serverState } from '@/lib/logic';
+import type { DbConf, LogConf, ProjectDetail } from '@/lib/types';
 import { notifyOk } from '@/lib/session';
-import { confirmAction } from '@/lib/ui';
+import { confirmAction, openOutputModal } from '@/lib/ui';
 import { texts } from '@/texts';
 
 export const projectKey = (folder: string) => ['project', folder] as const;
 
-/** Standart target: «prod», bólmasa birinçisi. */
-export function defaultTarget(p: ProjectDetail): string | null {
-  const names = p.targets.map((t) => t.name);
-  return names.includes('prod') ? 'prod' : (names[0] ?? null);
-}
-
-export function TargetSelect({ project, value, onChange }: { project: ProjectDetail; value: string | null; onChange: (v: string) => void }) {
-  return (
-    <Select
-      label={texts.project.target}
-      data={project.targets.map((t) => ({ value: t.name, label: `${t.name} (${t.kind})` }))}
-      value={value}
-      onChange={(v) => v && onChange(v)}
-      allowDeselect={false}
-      w={200}
-    />
-  );
-}
-
-export function ApplyBadge({ target, conf }: { target: Pick<Target, 'applied_sha'>; conf: Pick<DbConf, 'present' | 'error' | 'sha'> }) {
-  const s = applyStatus(target, conf);
+export function ApplyBadge({ applied, conf }: { applied: { applied_sha: string | null }; conf: Pick<DbConf, 'present' | 'error' | 'sha'> }) {
+  const s = applyStatus(applied, conf);
   if (s === 'n/a') return null;
   if (s === 'ok')
     return (
@@ -46,44 +26,53 @@ export function ApplyBadge({ target, conf }: { target: Pick<Target, 'applied_sha
   );
 }
 
-/** Admin: serverda óqiş ruxsatlarini órnatiş (tasdiq bilan); natija modal da. */
-export function ApplyButton({ folder, target }: { folder: string; target: string }) {
+/** Server biriktirilmagan yoki tasdiqlanmagan bólsa — tuşuntiriş (baza/loglar óqilmaydi). Hammasi joyida — null. */
+export function ServerAlert({ project }: { project: ProjectDetail }) {
+  const st = serverState(project.server);
+  if (st === 'ok') return null;
+  if (st === 'none' || !project.server) return <Alert color="yellow">{texts.project.noServerAlert}</Alert>;
+  return <Alert color="orange">{texts.project.unverifiedAlert(project.server.name)}</Alert>;
+}
+
+/** Admin: proyekt serverida db-read.conf ni órnatiş (kórilgan sha bilan, tasdiq bilan); natija modal da. */
+export function ApplyButton({ project }: { project: ProjectDetail }) {
   const qc = useQueryClient();
+  const folder = project.folder;
   const m = useMutation({
-    mutationFn: () => post<{ ok: boolean; output: string }>(`/projects/${seg(folder)}/db/apply`, { target }),
+    mutationFn: () => post<{ ok: boolean; output: string }>(`/projects/${seg(folder)}/db/apply`, { sha: project.db_conf.sha }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: projectKey(folder) });
-      modals.open({
-        title: r.ok ? texts.project.applyOk : texts.project.applyFailed,
-        size: 'xl',
-        children: (
-          <Stack gap="xs">
-            <Text size="sm" c={r.ok ? 'green' : 'red'}>
-              {texts.project.applyOutput}
-            </Text>
-            <ScrollArea.Autosize mah="60vh">
-              <Code block className="log-box">
-                {r.output || texts.common.none}
-              </Code>
-            </ScrollArea.Autosize>
-          </Stack>
-        ),
-      });
+      openOutputModal({ title: r.ok ? texts.project.applyOk : texts.project.applyFailed, ok: r.ok, output: r.output });
     },
+    onError: () => void qc.invalidateQueries({ queryKey: projectKey(folder) }),
   });
-  return (
+  const block = dbApplyBlock(project.db_conf, project.server);
+  const btn = (
     <Button
       size="xs"
       variant="light"
       color="orange"
       leftSection={<IconShieldCheck size={16} />}
       loading={m.isPending}
+      disabled={!!block}
       onClick={() =>
-        confirmAction({ title: `${texts.project.apply}: ${target}`, text: texts.project.applyConfirm(target), label: texts.project.apply, onConfirm: () => m.mutate() })
+        project.server &&
+        confirmAction({
+          title: texts.project.applyTitle,
+          text: texts.project.applyConfirm(project.server.name),
+          label: texts.project.apply,
+          onConfirm: () => m.mutate(),
+        })
       }
     >
       {texts.project.apply}
     </Button>
+  );
+  if (!block) return btn;
+  return (
+    <Tooltip label={texts.project.applyBlocked[block] ?? block} withArrow>
+      <span>{btn}</span>
+    </Tooltip>
   );
 }
 

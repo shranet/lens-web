@@ -22,23 +22,26 @@ export interface Token {
 
 export interface ProjectListItem {
   folder: string;
-  targets: string[];
 }
 
-export interface Target {
+/** Proyektga biriktirilgan server (proyekt sahifasida). */
+export interface ProjectServer {
+  id: number;
   name: string;
-  kind: string;
-  server: string;
-  applied_sha: string | null;
-  applied_at: string | null;
+  host: string;
+  port: number;
+  verified: boolean;
 }
 
+/** db-read.conf: git dagi (sha) va proyekt serverida qóllangan (applied_*). */
 export interface DbConf {
   present: boolean;
   sha: string;
   error: string;
   dbs: string[];
   text: string;
+  applied_sha: string | null;
+  applied_at: string | null;
 }
 
 /** log-read.conf: git dagi (project, sha) va admin qóllagan (applied_*); loglar faqat applied_project bilan. */
@@ -57,7 +60,7 @@ export interface ProjectDetail {
   folder: string;
   docs_repo: string;
   repos: string[];
-  targets: Target[];
+  server: ProjectServer | null;
   db_conf: DbConf;
   log_conf: LogConf;
   devbox: { present: boolean; error: string };
@@ -130,10 +133,52 @@ export interface HealthCheck {
   detail: string;
 }
 
+export type ScriptFileStatus = 'ok' | 'differs' | 'missing' | 'extra';
+
+export interface ScriptFile {
+  name: string;
+  status: ScriptFileStatus;
+  diff: string;
+}
+
+/** Egasi órnatgan server skriptlari va repodagi versiya farqi. */
+export interface ScriptsStatus {
+  dir: string;
+  files: ScriptFile[];
+  install_cmd: string;
+  review_cmd: string;
+}
+
 export interface AdminStatus {
   agent_ok: boolean;
   agent_error: string;
   checks: HealthCheck[];
+  scripts: ScriptsStatus | null;
+}
+
+export interface Server {
+  id: number;
+  name: string;
+  host: string;
+  port: number;
+  note: string;
+  verified: boolean;
+  fingerprints: string[];
+  /** Şu serverdagi proyektlar (papka nomlari). */
+  projects: string[];
+  created_at: string;
+}
+
+export interface ServerInput {
+  name: string;
+  host: string;
+  port: number;
+  note: string;
+}
+
+export interface HostKey {
+  type: string;
+  fingerprint: string;
 }
 
 export interface AuditItem {

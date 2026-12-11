@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Alert, Badge, Code, Group, Paper, ScrollArea, Spoiler, Stack, Table, Text, Title } from '@mantine/core';
-import { fmtTime, shortSha } from '@/lib/logic';
+import { Alert, Badge, Code, Group, Paper, Spoiler, Stack, Table, Text, Title } from '@mantine/core';
+import { fmtTime, hostPort, shortSha } from '@/lib/logic';
 import type { ProjectDetail } from '@/lib/types';
 import { texts } from '@/texts';
 import { ApplyBadge, ApplyButton, LogApplyButton } from './common';
@@ -25,45 +25,28 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function InfoTab({ project: p, isAdmin }: { project: ProjectDetail; isAdmin: boolean }) {
-  const canApply = p.db_conf.present && !p.db_conf.error;
   return (
     <Stack>
-      <Block title={texts.info.targets}>
-        {p.targets.length === 0 ? (
-          <Text size="sm" c="dimmed">
-            {texts.project.noTargets}
-          </Text>
+      <Block title={texts.info.server}>
+        {p.server ? (
+          <Group gap="xs">
+            <Text size="sm" fw={600}>
+              {p.server.name}
+            </Text>
+            <Text size="sm" ff="monospace" c="dimmed">
+              {hostPort(p.server.host, p.server.port)}
+            </Text>
+            <Badge variant="light" color={p.server.verified ? 'green' : 'orange'}>
+              {p.server.verified ? texts.info.verified : texts.info.unverified}
+            </Badge>
+          </Group>
         ) : (
-          <ScrollArea type="auto">
-            <Table>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{texts.project.target}</Table.Th>
-                  <Table.Th>{texts.info.kind}</Table.Th>
-                  <Table.Th>{texts.info.server}</Table.Th>
-                  <Table.Th>{texts.info.appliedSha}</Table.Th>
-                  <Table.Th>{texts.info.appliedAt}</Table.Th>
-                  <Table.Th>{texts.info.status}</Table.Th>
-                  {isAdmin && <Table.Th />}
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {p.targets.map((t) => (
-                  <Table.Tr key={t.name}>
-                    <Table.Td>{t.name}</Table.Td>
-                    <Table.Td>{t.kind}</Table.Td>
-                    <Table.Td ff="monospace">{t.server}</Table.Td>
-                    <Table.Td ff="monospace">{shortSha(t.applied_sha)}</Table.Td>
-                    <Table.Td>{fmtTime(t.applied_at)}</Table.Td>
-                    <Table.Td>
-                      <ApplyBadge target={t} conf={p.db_conf} />
-                    </Table.Td>
-                    {isAdmin && <Table.Td>{canApply && <ApplyButton folder={p.folder} target={t.name} />}</Table.Td>}
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </ScrollArea>
+          <Stack gap={2}>
+            <Text size="sm">{texts.project.noServer}</Text>
+            <Text size="xs" c="dimmed">
+              {texts.project.noServerHint}
+            </Text>
+          </Stack>
         )}
       </Block>
 
@@ -71,13 +54,28 @@ export function InfoTab({ project: p, isAdmin }: { project: ProjectDetail; isAdm
         <Stack gap="xs">
           <Group gap="xs">
             <Present ok={p.db_conf.present} />
-            {p.db_conf.sha && (
-              <Text size="xs" ff="monospace" c="dimmed">
-                sha {shortSha(p.db_conf.sha)}
-              </Text>
-            )}
+            <ApplyBadge applied={p.db_conf} conf={p.db_conf} />
+            {isAdmin && p.db_conf.present && <ApplyButton project={p} />}
           </Group>
           {p.db_conf.error && <Alert color="red">{p.db_conf.error}</Alert>}
+          <Table w="auto">
+            <Table.Tbody>
+              <Table.Tr>
+                <Table.Td>{texts.info.gitVersion}</Table.Td>
+                <Table.Td ff="monospace" c="dimmed">
+                  {shortSha(p.db_conf.sha)}
+                </Table.Td>
+                <Table.Td />
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>{texts.info.appliedVersion}</Table.Td>
+                <Table.Td ff="monospace" c="dimmed">
+                  {shortSha(p.db_conf.applied_sha)}
+                </Table.Td>
+                <Table.Td>{fmtTime(p.db_conf.applied_at)}</Table.Td>
+              </Table.Tr>
+            </Table.Tbody>
+          </Table>
           {p.db_conf.dbs.length > 0 && (
             <Group gap={4}>
               <Text size="sm">{texts.info.dbs}:</Text>
@@ -102,7 +100,7 @@ export function InfoTab({ project: p, isAdmin }: { project: ProjectDetail; isAdm
         <Stack gap="xs">
           <Group gap="xs">
             <Present ok={p.log_conf.present} />
-            <ApplyBadge target={{ applied_sha: p.log_conf.applied_sha }} conf={p.log_conf} />
+            <ApplyBadge applied={p.log_conf} conf={p.log_conf} />
             {isAdmin && p.log_conf.present && !p.log_conf.error && p.log_conf.applied_sha !== p.log_conf.sha && (
               <LogApplyButton folder={p.folder} conf={p.log_conf} />
             )}

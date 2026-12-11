@@ -42,6 +42,7 @@ export const router = createBrowserRouter([
           { path: 'profile', lazy: page(() => import('./pages/Profile')) },
           { path: 'admin/status', lazy: page(() => import('./pages/admin/Status')) },
           { path: 'admin/users', lazy: page(() => import('./pages/admin/Users')) },
+          { path: 'admin/servers', lazy: page(() => import('./pages/admin/Servers')) },
           { path: 'admin/projects', lazy: page(() => import('./pages/admin/Projects')) },
           { path: 'admin/dev', lazy: page(() => import('./pages/admin/Dev')) },
           { path: 'admin/audit', lazy: page(() => import('./pages/admin/Audit')) },

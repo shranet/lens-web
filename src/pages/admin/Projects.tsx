@@ -1,19 +1,21 @@
 import { useState } from 'react';
-import { ActionIcon, Button, Checkbox, Group, Modal, MultiSelect, Paper, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Checkbox, Group, Modal, MultiSelect, Paper, Select, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
 import { IconPlus, IconTrash, IconUsers } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, get, post, put, seg } from '@/lib/api';
 import { notifyOk } from '@/lib/session';
-import type { AdminUser, ScanItem } from '@/lib/types';
+import type { AdminUser, ScanItem, Server } from '@/lib/types';
 import { ErrorAlert, PageLoader, confirmAction } from '@/lib/ui';
 import { texts } from '@/texts';
 
 const scanKey = ['admin-scan'] as const;
 const usersKey = ['admin-users'] as const;
+const serversKey = ['admin-servers'] as const;
 
 export default function AdminProjects() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: scanKey, queryFn: () => get<ScanItem[]>('/admin/projects/scan') });
+  const servers = useQuery({ queryKey: serversKey, queryFn: () => get<Server[]>('/admin/servers') });
   const [selected, setSelected] = useState<string[]>([]);
   const [members, setMembers] = useState<string | null>(null);
 
@@ -21,6 +23,7 @@ export default function AdminProjects() {
     void qc.invalidateQueries({ queryKey: scanKey });
     void qc.invalidateQueries({ queryKey: ['projects'] });
     void qc.invalidateQueries({ queryKey: usersKey });
+    void qc.invalidateQueries({ queryKey: serversKey });
   };
   const add = useMutation({
     mutationFn: (folders: string[]) => post<unknown>('/admin/projects', { folders }),
@@ -101,6 +104,15 @@ export default function AdminProjects() {
                       {f}
                     </Text>
                   </Table.Td>
+                  <Table.Td w={240}>
+                    {servers.data ? (
+                      <ServerSelect folder={f} servers={servers.data} />
+                    ) : servers.isError ? (
+                      <Text size="xs" c="red">
+                        {texts.common.errorTitle}
+                      </Text>
+                    ) : null}
+                  </Table.Td>
                   <Table.Td w={1}>
                     <Group gap={4} wrap="nowrap">
                       <Button size="xs" variant="light" leftSection={<IconUsers size={14} />} onClick={() => setMembers(f)}>
@@ -137,6 +149,50 @@ export default function AdminProjects() {
         {members && <MembersEditor folder={members} onDone={() => setMembers(null)} />}
       </Modal>
     </Stack>
+  );
+}
+
+/** Proyekt serveri (bittadan kóp emas); bori ózgartirilsa — tasdiq (qóllangan conf holati qayta boşlanadi). */
+function ServerSelect({ folder, servers }: { folder: string; servers: Server[] }) {
+  const qc = useQueryClient();
+  const current = servers.find((s) => s.projects.includes(folder)) ?? null;
+  const m = useMutation({
+    mutationFn: (id: number | null) => put<unknown>(`/admin/projects/${seg(folder)}/server`, { server_id: id }),
+    onSuccess: () => {
+      notifyOk(texts.common.saved);
+      void qc.invalidateQueries({ queryKey: serversKey });
+      void qc.invalidateQueries({ queryKey: ['project', folder] });
+    },
+  });
+  const onChange = (v: string | null) => {
+    const id = v ? Number(v) : null;
+    if (id === (current?.id ?? null)) return;
+    if (!current) {
+      m.mutate(id);
+      return;
+    }
+    const next = servers.find((s) => s.id === id)?.name ?? null;
+    confirmAction({
+      title: texts.admin.serverChangeTitle,
+      text: texts.admin.serverChangeConfirm(folder, current.name, next),
+      label: texts.common.confirm,
+      danger: true,
+      onConfirm: () => m.mutate(id),
+    });
+  };
+  return (
+    <Select
+      size="xs"
+      aria-label={texts.admin.server}
+      placeholder={texts.admin.serverPlaceholder}
+      data={servers.map((s) => ({ value: String(s.id), label: s.name }))}
+      value={current ? String(current.id) : null}
+      onChange={onChange}
+      clearable
+      searchable
+      disabled={m.isPending}
+      comboboxProps={{ withinPortal: true }}
+    />
   );
 }
 

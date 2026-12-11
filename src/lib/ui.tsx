@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Button, Code, CopyButton, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Button, Code, CopyButton, Group, ScrollArea, Stack, Text, Tooltip } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { IconAlertTriangle, IconCheck, IconCopy } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
@@ -82,5 +82,25 @@ export function confirmAction(opts: { title: string; text: string; label?: strin
     labels: { confirm: opts.label ?? texts.common.confirm, cancel: texts.common.cancel },
     confirmProps: { color: opts.danger ? 'red' : undefined },
     onConfirm: opts.onConfirm,
+  });
+}
+
+/** Serverdagi buyruq natijasi (monospace, aylantiriladigan). */
+export function openOutputModal(opts: { title: string; ok: boolean; output: string }) {
+  modals.open({
+    title: opts.title,
+    size: 'xl',
+    children: (
+      <Stack gap="xs">
+        <Text size="sm" c={opts.ok ? 'green' : 'red'}>
+          {texts.project.applyOutput}
+        </Text>
+        <ScrollArea.Autosize mah="60vh">
+          <Code block className="log-box">
+            {opts.output || texts.common.none}
+          </Code>
+        </ScrollArea.Autosize>
+      </Stack>
+    ),
   });
 }

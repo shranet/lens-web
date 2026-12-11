@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { applyStatus, clampLines, fmtDetail, filterSchema, groupSchema, isChunkError, isRunShortcut, mcpJson, needsApply, sshCommand } from './logic';
+import {
+  applyStatus,
+  clampLines,
+  dbApplyBlock,
+  fmtDetail,
+  filterSchema,
+  groupSchema,
+  hostKeyResets,
+  hostPort,
+  isChunkError,
+  isIPv4,
+  isRunShortcut,
+  mcpJson,
+  needsApply,
+  scriptsProblems,
+  serverState,
+  sshCommand,
+  validateServer,
+} from './logic';
 
 describe('applyStatus', () => {
   const conf = { present: true, error: '', sha: 'abc' };
@@ -12,6 +30,64 @@ describe('applyStatus', () => {
     expect(needsApply({ applied_sha: null }, { ...conf, present: false })).toBe(false);
     expect(needsApply({ applied_sha: 'old' }, { ...conf, error: 'bad line' })).toBe(false);
     expect(needsApply({ applied_sha: 'old' }, conf)).toBe(true);
+  });
+});
+
+describe('server', () => {
+  it('serverState', () => {
+    expect(serverState(null)).toBe('none');
+    expect(serverState({ verified: false })).toBe('unverified');
+    expect(serverState({ verified: true })).toBe('ok');
+  });
+  it('dbApplyBlock — sabablar tartibi', () => {
+    const conf = { present: true, error: '' };
+    expect(dbApplyBlock({ ...conf, present: false }, null)).toBe('no_conf');
+    expect(dbApplyBlock({ ...conf, error: 'bad' }, { verified: true })).toBe('conf_error');
+    expect(dbApplyBlock(conf, null)).toBe('no_server');
+    expect(dbApplyBlock(conf, { verified: false })).toBe('server_unverified');
+    expect(dbApplyBlock(conf, { verified: true })).toBeNull();
+  });
+  it('isIPv4', () => {
+    expect(isIPv4('85.204.79.37')).toBe(true);
+    expect(isIPv4('0.0.0.0')).toBe(true);
+    expect(isIPv4('256.1.1.1')).toBe(false);
+    expect(isIPv4('01.2.3.4')).toBe(false);
+    expect(isIPv4('1.2.3')).toBe(false);
+    expect(isIPv4('1.2.3.4.5')).toBe(false);
+    expect(isIPv4('a.b.c.d')).toBe(false);
+    expect(isIPv4('')).toBe(false);
+    expect(isIPv4('::1')).toBe(false);
+  });
+  it('validateServer', () => {
+    expect(validateServer({ name: 'prod-1', host: '1.2.3.4', port: 22 })).toEqual({});
+    expect(validateServer({ name: '', host: '1.2.3.4', port: 22 })).toEqual({ name: true });
+    expect(validateServer({ name: '-prod', host: '1.2.3.4', port: 22 })).toEqual({ name: true });
+    expect(validateServer({ name: 'Prod', host: '1.2.3.4', port: 22 })).toEqual({ name: true });
+    expect(validateServer({ name: 'a'.repeat(41), host: '1.2.3.4', port: 22 })).toEqual({ name: true });
+    expect(validateServer({ name: 'a'.repeat(40), host: '1.2.3.4', port: 22 })).toEqual({});
+    expect(validateServer({ name: 'x', host: 'example.uz', port: 0 })).toEqual({ host: true, port: true });
+    expect(validateServer({ name: 'x', host: ' 1.2.3.4 ', port: 65536 })).toEqual({ port: true });
+    expect(validateServer({ name: 'x', host: '1.2.3.4', port: 22.5 })).toEqual({ port: true });
+  });
+  it('hostKeyResets', () => {
+    const a = { host: '1.2.3.4', port: 22 };
+    expect(hostKeyResets(a, { ...a })).toBe(false);
+    expect(hostKeyResets(a, { host: ' 1.2.3.4', port: 22 })).toBe(false);
+    expect(hostKeyResets(a, { ...a, port: 2022 })).toBe(true);
+    expect(hostKeyResets(a, { ...a, host: '1.2.3.5' })).toBe(true);
+  });
+  it('hostPort, scriptsProblems', () => {
+    expect(hostPort('1.2.3.4', 2022)).toBe('1.2.3.4:2022');
+    expect(scriptsProblems(null)).toBeNull();
+    expect(
+      scriptsProblems({
+        files: [
+          { name: 'a.sh', status: 'ok', diff: '' },
+          { name: 'b.sh', status: 'differs', diff: '-x' },
+          { name: 'c.sh', status: 'missing', diff: '' },
+        ],
+      }),
+    ).toBe(2);
   });
 });
 

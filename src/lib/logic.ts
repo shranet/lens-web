@@ -1,22 +1,77 @@
-import type { DbConf, Rows, Target } from './types';
+import type { DbConf, ProjectServer, Rows, ScriptsStatus, ServerInput } from './types';
 
 // Sahifalardan ajratilgan sof mantiq (unit testlar şularni tekşiradi).
 
 export type ApplyStatus = 'ok' | 'not_applied' | 'changed' | 'n/a';
 
+type ConfState = Pick<DbConf, 'present' | 'error' | 'sha'>;
+
 /**
- * Target uçun db-read.conf holati: conf bor va xatosiz bólsa, qóllangan sha commit qilingan conf sha si bilan
+ * Conf (db-read/log-read) holati: conf bor va xatosiz bólsa, qóllangan sha commit qilingan conf sha si bilan
  * teng bólişi kerak; aks holda admin «Qóllaş» bosişi kerak.
  */
-export function applyStatus(target: Pick<Target, 'applied_sha'>, conf: Pick<DbConf, 'present' | 'error' | 'sha'>): ApplyStatus {
+export function applyStatus(applied: { applied_sha: string | null }, conf: ConfState): ApplyStatus {
   if (!conf.present || conf.error) return 'n/a';
-  if (!target.applied_sha) return 'not_applied';
-  return target.applied_sha === conf.sha ? 'ok' : 'changed';
+  if (!applied.applied_sha) return 'not_applied';
+  return applied.applied_sha === conf.sha ? 'ok' : 'changed';
 }
 
-export function needsApply(target: Pick<Target, 'applied_sha'>, conf: Pick<DbConf, 'present' | 'error' | 'sha'>): boolean {
-  const s = applyStatus(target, conf);
+export function needsApply(applied: { applied_sha: string | null }, conf: ConfState): boolean {
+  const s = applyStatus(applied, conf);
   return s === 'not_applied' || s === 'changed';
+}
+
+export type ServerState = 'none' | 'unverified' | 'ok';
+
+/** Proyekt serveri: biriktirilmagan, host kaliti tasdiqlanmagan yoki tayyor. */
+export function serverState(server: Pick<ProjectServer, 'verified'> | null): ServerState {
+  if (!server) return 'none';
+  return server.verified ? 'ok' : 'unverified';
+}
+
+export type DbApplyBlock = 'no_conf' | 'conf_error' | 'no_server' | 'server_unverified' | null;
+
+/** db-read.conf ni qóllab bólmasligi sababi (null — qóllaş mumkin). */
+export function dbApplyBlock(conf: Pick<DbConf, 'present' | 'error'>, server: Pick<ProjectServer, 'verified'> | null): DbApplyBlock {
+  if (!conf.present) return 'no_conf';
+  if (conf.error) return 'conf_error';
+  const st = serverState(server);
+  if (st === 'none') return 'no_server';
+  if (st === 'unverified') return 'server_unverified';
+  return null;
+}
+
+export const serverNamePattern = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+/** Qat'iy IPv4 (4 ta 0..255, boşida nol yóq — Go net.ParseIP kabi). */
+export function isIPv4(s: string): boolean {
+  const parts = s.split('.');
+  if (parts.length !== 4) return false;
+  return parts.every((p) => /^(0|[1-9][0-9]{0,2})$/.test(p) && Number(p) <= 255);
+}
+
+export type ServerFormErrors = Partial<Record<'name' | 'host' | 'port', true>>;
+
+/** Server formasi tekşiruvi (backend ham xuddi şunday tekşiradi). */
+export function validateServer(v: Pick<ServerInput, 'name' | 'host' | 'port'>): ServerFormErrors {
+  const e: ServerFormErrors = {};
+  if (!serverNamePattern.test(v.name)) e.name = true;
+  if (!isIPv4(v.host.trim())) e.host = true;
+  if (!Number.isInteger(v.port) || v.port < 1 || v.port > 65535) e.port = true;
+  return e;
+}
+
+/** Host yoki port ózgarsa — host kaliti va proyektlarning «Qóllangan» holati qayta boşlanadi. */
+export function hostKeyResets(old: Pick<ServerInput, 'host' | 'port'>, next: Pick<ServerInput, 'host' | 'port'>): boolean {
+  return old.host.trim() !== next.host.trim() || old.port !== next.port;
+}
+
+export const hostPort = (host: string, port: number) => `${host}:${port}`;
+
+/** Repodagidan farq qiladigan (ok bólmagan) skriptlar soni; scripts yóq — null. */
+export function scriptsProblems(scripts: Pick<ScriptsStatus, 'files'> | null): number | null {
+  if (!scripts) return null;
+  return scripts.files.filter((f) => f.status !== 'ok').length;
 }
 
 export interface SchemaColumn {

@@ -19,5 +19,5 @@ React panel: prod baza (faqat óqiş), prod loglar, dev konteynerlar. API kontra
 `scripts/check.sh` (typecheck + eslint + vitest + build + es-check). USB modemda: `OFFLINE=1 scripts/check.sh`.
 
 Davomiyligi (oxirgi):
-- `check.sh`: ~28 s (load 3.1)
+- `check.sh`: ~21 s (load 0.7)
 - `docker build`: ~37 s (keş issiq, load 1)

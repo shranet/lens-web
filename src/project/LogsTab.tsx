@@ -3,15 +3,14 @@ import { Alert, Badge, Button, Checkbox, Group, NumberInput, Paper, ScrollArea, 
 import { IconEye } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { post, seg } from '@/lib/api';
-import { clampLines, logSources, sinceOptions } from '@/lib/logic';
+import { clampLines, logSources, serverState, sinceOptions } from '@/lib/logic';
 import type { LogSection, LogsResult, ProjectDetail } from '@/lib/types';
 import { ErrorAlert } from '@/lib/ui';
 import { texts } from '@/texts';
-import { TargetSelect, defaultTarget } from './common';
+import { ServerAlert } from './common';
 
 export function LogsTab({ project, isAdmin }: { project: ProjectDetail; isAdmin: boolean }) {
   const folder = project.folder;
-  const [target, setTarget] = useState<string | null>(() => defaultTarget(project));
   const [sources, setSources] = useState<string[]>(['overview']);
   const [app, setApp] = useState('');
   const [since, setSince] = useState('1h');
@@ -22,7 +21,6 @@ export function LogsTab({ project, isAdmin }: { project: ProjectDetail; isAdmin:
   const m = useMutation({
     mutationFn: () =>
       post<LogsResult>(`/projects/${seg(folder)}/logs`, {
-        target,
         sources,
         app: app.trim(),
         since,
@@ -33,15 +31,15 @@ export function LogsTab({ project, isAdmin }: { project: ProjectDetail; isAdmin:
     meta: { silent: true },
   });
 
-  if (project.targets.length === 0) return <Alert color="yellow">{texts.project.noTargets}</Alert>;
-
+  const serverOk = serverState(project.server) === 'ok';
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (target && sources.length) m.mutate();
+    if (serverOk && sources.length) m.mutate();
   };
 
   return (
     <Stack>
+      <ServerAlert project={project} />
       {!project.log_conf.present && <Alert color="yellow">{texts.logs.noLogConf}</Alert>}
       {project.log_conf.error && <Alert color="red">{project.log_conf.error}</Alert>}
       {project.log_conf.present && !project.log_conf.applied_sha && <Alert color="yellow">{texts.info.logNotAppliedHint}</Alert>}
@@ -59,7 +57,6 @@ export function LogsTab({ project, isAdmin }: { project: ProjectDetail; isAdmin:
               </Group>
             </Checkbox.Group>
             <Group align="flex-end" gap="sm">
-              <TargetSelect project={project} value={target} onChange={setTarget} />
               <TextInput
                 label={texts.logs.app}
                 description={texts.logs.appHint}
@@ -82,7 +79,7 @@ export function LogsTab({ project, isAdmin }: { project: ProjectDetail; isAdmin:
               <Checkbox label={texts.logs.fullPii} color="red" checked={fullPii} onChange={(e) => setFullPii(e.currentTarget.checked)} />
             )}
             <Group>
-              <Button type="submit" leftSection={<IconEye size={16} />} loading={m.isPending} disabled={!target || !sources.length}>
+              <Button type="submit" leftSection={<IconEye size={16} />} loading={m.isPending} disabled={!serverOk || !sources.length}>
                 {texts.logs.show}
               </Button>
               {m.data && (

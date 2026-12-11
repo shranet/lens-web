@@ -21,40 +21,39 @@ import {
 import { IconChevronDown, IconChevronRight, IconPlayerPlay, IconSearch, IconTableImport } from '@tabler/icons-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { get, post, seg } from '@/lib/api';
-import { filterSchema, groupSchema, isRunShortcut, type SchemaObject } from '@/lib/logic';
+import { applyStatus, filterSchema, groupSchema, isRunShortcut, serverState, type SchemaObject } from '@/lib/logic';
 import type { ProjectDetail, QueryResult, Rows } from '@/lib/types';
 import { ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
-import { ApplyBadge, ApplyButton, TargetSelect, defaultTarget } from './common';
+import { ApplyBadge, ApplyButton, ServerAlert } from './common';
 
 export function DbTab({ project, isAdmin }: { project: ProjectDetail; isAdmin: boolean }) {
   const folder = project.folder;
-  const [target, setTarget] = useState<string | null>(() => defaultTarget(project));
   const [db, setDb] = useState<string | null>(null);
   const [sql, setSql] = useState('');
 
+  const serverOk = serverState(project.server) === 'ok';
   const dbs = useQuery({
-    queryKey: ['db-list', folder, target],
-    queryFn: () => get<{ databases: string[] }>(`/projects/${seg(folder)}/db?target=${seg(target ?? '')}`),
-    enabled: !!target && project.db_conf.present,
+    queryKey: ['db-list', folder],
+    queryFn: () => get<{ databases: string[] }>(`/projects/${seg(folder)}/db`),
+    enabled: serverOk && project.db_conf.present,
   });
   const dbList = dbs.data?.databases ?? [];
   const dbValue = db && dbList.includes(db) ? db : (dbList[0] ?? null);
 
   const run = useMutation({
-    mutationFn: (v: { target: string; db: string; sql: string }) => post<QueryResult>(`/projects/${seg(folder)}/db/query`, v),
+    mutationFn: (v: { db: string; sql: string }) => post<QueryResult>(`/projects/${seg(folder)}/db/query`, v),
     meta: { silent: true },
   });
-  const canRun = !!target && !!dbValue && sql.trim() !== '' && !run.isPending;
+  const canRun = !!dbValue && sql.trim() !== '' && !run.isPending;
   const exec = () => {
-    if (canRun && target && dbValue) run.mutate({ target, db: dbValue, sql });
+    if (canRun && dbValue) run.mutate({ db: dbValue, sql });
   };
-
-  if (project.targets.length === 0) return <Alert color="yellow">{texts.project.noTargets}</Alert>;
-  const targetObj = project.targets.find((t) => t.name === target);
+  const applied = applyStatus(project.db_conf, project.db_conf);
 
   return (
     <Stack>
+      <ServerAlert project={project} />
       {!project.db_conf.present && <Alert color="yellow">{texts.db.noConf}</Alert>}
       {project.db_conf.error && (
         <Alert color="red" title={texts.db.confError}>
@@ -63,69 +62,74 @@ export function DbTab({ project, isAdmin }: { project: ProjectDetail; isAdmin: b
           </Text>
         </Alert>
       )}
-      <Group align="flex-end" gap="sm">
-        <TargetSelect project={project} value={target} onChange={setTarget} />
-        <Select
-          label={texts.db.database}
-          data={dbList}
-          value={dbValue}
-          onChange={setDb}
-          allowDeselect={false}
-          w={220}
-          disabled={!dbList.length}
-          rightSection={dbs.isFetching ? <Box className="boot-spin" w={14} h={14} /> : undefined}
-        />
-        {targetObj && <ApplyBadge target={targetObj} conf={project.db_conf} />}
-        {isAdmin && target && project.db_conf.present && !project.db_conf.error && <ApplyButton folder={folder} target={target} />}
-      </Group>
-      {dbs.isError && <ErrorAlert error={dbs.error} onRetry={() => void dbs.refetch()} />}
-
-      <Grid gap="md">
-        <Grid.Col span={{ base: 12, md: 4, lg: 3 }}>
-          {target && dbValue ? (
-            <SchemaPanel folder={folder} target={target} db={dbValue} onInsert={(obj) => setSql(`SELECT *\nFROM ${obj}\nLIMIT 50`)} />
-          ) : (
-            <Text size="sm" c="dimmed">
-              {texts.db.selectFirst}
-            </Text>
-          )}
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, md: 8, lg: 9 }}>
-          <Stack gap="sm">
-            <Textarea
-              className="sql-input"
-              label={texts.db.sql}
-              autosize
-              minRows={5}
-              maxRows={18}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-              value={sql}
-              onChange={(e) => setSql(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (isRunShortcut(e)) {
-                  e.preventDefault();
-                  exec();
-                }
-              }}
+      {serverOk && applied === 'not_applied' && <Alert color="yellow">{texts.db.notAppliedHint}</Alert>}
+      {serverOk && applied === 'changed' && <Alert color="orange">{texts.db.changedHint}</Alert>}
+      {serverOk && (
+        <>
+          <Group align="flex-end" gap="sm">
+            <Select
+              label={texts.db.database}
+              data={dbList}
+              value={dbValue}
+              onChange={setDb}
+              allowDeselect={false}
+              w={220}
+              disabled={!dbList.length}
+              rightSection={dbs.isFetching ? <Box className="boot-spin" w={14} h={14} /> : undefined}
             />
-            <Group>
-              <Button leftSection={<IconPlayerPlay size={16} />} onClick={exec} disabled={!canRun} loading={run.isPending}>
-                {texts.db.run}
-              </Button>
-              {run.data && (
+            <ApplyBadge applied={project.db_conf} conf={project.db_conf} />
+            {isAdmin && project.db_conf.present && <ApplyButton project={project} />}
+          </Group>
+          {dbs.isError && <ErrorAlert error={dbs.error} onRetry={() => void dbs.refetch()} />}
+
+          <Grid gap="md">
+            <Grid.Col span={{ base: 12, md: 4, lg: 3 }}>
+              {dbValue ? (
+                <SchemaPanel folder={folder} db={dbValue} onInsert={(obj) => setSql(`SELECT *\nFROM ${obj}\nLIMIT 50`)} />
+              ) : (
                 <Text size="sm" c="dimmed">
-                  {texts.db.rows(run.data.rows.length)} · {texts.db.ms(run.data.ms)}
+                  {texts.db.selectFirst}
                 </Text>
               )}
-            </Group>
-            {run.isError && <ErrorAlert error={run.error} />}
-            {run.data?.truncated && <Alert color="yellow">{texts.db.truncated}</Alert>}
-            {run.data ? <ResultTable data={run.data} /> : !run.isError && <Text size="sm" c="dimmed">{texts.db.noResult}</Text>}
-          </Stack>
-        </Grid.Col>
-      </Grid>
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, md: 8, lg: 9 }}>
+              <Stack gap="sm">
+                <Textarea
+                  className="sql-input"
+                  label={texts.db.sql}
+                  autosize
+                  minRows={5}
+                  maxRows={18}
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  value={sql}
+                  onChange={(e) => setSql(e.currentTarget.value)}
+                  onKeyDown={(e) => {
+                    if (isRunShortcut(e)) {
+                      e.preventDefault();
+                      exec();
+                    }
+                  }}
+                />
+                <Group>
+                  <Button leftSection={<IconPlayerPlay size={16} />} onClick={exec} disabled={!canRun} loading={run.isPending}>
+                    {texts.db.run}
+                  </Button>
+                  {run.data && (
+                    <Text size="sm" c="dimmed">
+                      {texts.db.rows(run.data.rows.length)} · {texts.db.ms(run.data.ms)}
+                    </Text>
+                  )}
+                </Group>
+                {run.isError && <ErrorAlert error={run.error} />}
+                {run.data?.truncated && <Alert color="yellow">{texts.db.truncated}</Alert>}
+                {run.data ? <ResultTable data={run.data} /> : !run.isError && <Text size="sm" c="dimmed">{texts.db.noResult}</Text>}
+              </Stack>
+            </Grid.Col>
+          </Grid>
+        </>
+      )}
     </Stack>
   );
 }
@@ -160,12 +164,12 @@ function ResultTable({ data }: { data: Rows }) {
   );
 }
 
-function SchemaPanel({ folder, target, db, onInsert }: { folder: string; target: string; db: string; onInsert: (obj: string) => void }) {
+function SchemaPanel({ folder, db, onInsert }: { folder: string; db: string; onInsert: (obj: string) => void }) {
   const [filter, setFilter] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const q = useQuery({
-    queryKey: ['db-schema', folder, target, db],
-    queryFn: () => get<Rows>(`/projects/${seg(folder)}/db/schema?target=${seg(target)}&db=${seg(db)}`),
+    queryKey: ['db-schema', folder, db],
+    queryFn: () => get<Rows>(`/projects/${seg(folder)}/db/schema?db=${seg(db)}`),
     staleTime: 5 * 60_000,
   });
   const objs = useMemo(() => (q.data ? groupSchema(q.data) : []), [q.data]);
