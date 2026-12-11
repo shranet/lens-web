@@ -146,6 +146,8 @@ export const texts = {
     startedAt: 'Işga tuşgan',
     building: "Konteyner yiǵilmoqda, bir necça daqiqa kuting…",
     log: 'Log',
+    autoStop: (at: string) =>
+      `SSH yoki IDE ga ulaniş bólmasa, konteyner taxminan ${at} da avtomatik tóxtaydi (ulaniş bor ekan, muddat uzayib boradi; 2 soat ulanişsiz — tóxtaydi). Fayllar volume larda saqlanib qoladi.`,
     sshKeysHint: "SSH kalitlari profilingizdan olinadi (Profil → SSH kalitlar), har işga tuşirişda yangilanadi.",
   },
   info: {

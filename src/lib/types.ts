@@ -108,6 +108,8 @@ export interface DevInfo {
   ssh_port?: number;
   ssh_config?: string;
   started_at?: string;
+  last_active_at?: string;
+  stop_at?: string;
   error?: string;
   log_tail?: string;
 }

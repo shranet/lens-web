@@ -135,6 +135,11 @@ export function DevTab({ project }: { project: ProjectDetail }) {
             <Text size="xs" c="dimmed">
               {texts.dev.sshKeysHint}
             </Text>
+            {d.stop_at && (
+              <Text size="xs" c="dimmed">
+                {texts.dev.autoStop(fmtTime(d.stop_at))}
+              </Text>
+            )}
           </Stack>
         </Paper>
       )}
