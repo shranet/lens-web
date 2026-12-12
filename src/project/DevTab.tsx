@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, post, seg } from '@/lib/api';
 import { fmtTime } from '@/lib/logic';
 import type { DevInfo, DevState, ProjectDetail } from '@/lib/types';
-import { CopyBlock, ErrorAlert, PageLoader, confirmAction } from '@/lib/ui';
+import { ErrorAlert, PageLoader, confirmAction } from '@/lib/ui';
 import { texts } from '@/texts';
 
 const stateColor: Record<DevState, string> = { none: 'gray', building: 'blue', stopped: 'gray', running: 'green', error: 'red' };
@@ -134,14 +134,6 @@ export function DevTab({ project }: { project: ProjectDetail }) {
             <Text size="sm" c="dimmed">
               {texts.dev.workspaceHint}
             </Text>
-            {d.git_key && (
-              <>
-                <CopyBlock label={texts.dev.gitKey} value={d.git_key} />
-                <Text size="xs" c="dimmed">
-                  {texts.dev.gitKeyHint}
-                </Text>
-              </>
-            )}
             {d.stop_at && (
               <Text size="xs" c="dimmed">
                 {texts.dev.autoStop(fmtTime(d.stop_at))}

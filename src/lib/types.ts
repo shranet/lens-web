@@ -102,7 +102,6 @@ export interface DevInfo {
   started_at?: string;
   last_active_at?: string;
   stop_at?: string;
-  git_key?: string;
   error?: string;
   log_tail?: string;
 }

@@ -146,10 +146,7 @@ export const texts = {
     ide: 'VS Code ni oçiş',
     ideWorkspace: 'VS Code — workspace',
     workspaceHint:
-      "VS Code proyekt papkasining özida oçiladi: fayllar, commit qilinmagan özgarişlar, ichki repolar va terminal — papkadagi bilan bir xil.",
-    gitKey: 'git push kaliti (şu konteynerniki)',
-    gitKeyHint:
-      "git push işlaşi uçun bu kalitni GitHub → Settings → SSH and GPG keys → New SSH key ga qöşing (bir marta). Muallif: terminalda git config --global user.name \"Ism\" va user.email ni sozlang.",
+      "VS Code proyekt papkasining özida oçiladi: fayllar, commit qilinmagan özgarişlar, içki repolar va terminal — papkadagi bilan bir xil; git pull/push — claude kaliti bilan.",
     startedAt: 'Işga tuşgan',
     building: "Konteyner yiğilmoqda, bir neça daqiqa kuting…",
     log: 'Log',
