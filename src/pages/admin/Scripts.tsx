@@ -9,7 +9,7 @@ import { CopyBlock, ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
 import { scriptStatusColor } from './scriptStatus';
 
-// Server skriptlari: owner órnatgan papka va repodagi namuna; har fayl — óz sahifasi (kórib çiqiş).
+// Server skriptlari: owner örnatgan papka va repodagi namuna; har fayl — öz sahifasi (körib çiqiş).
 export default function AdminScriptsPage() {
   const q = useQuery({ queryKey: ['admin-scripts'], queryFn: () => get<ScriptsList>('/admin/scripts') });
   return (

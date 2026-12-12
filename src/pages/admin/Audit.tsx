@@ -13,7 +13,7 @@ export default function Audit() {
     queryKey: ['admin-audit'],
     queryFn: ({ pageParam }) => get<AuditItem[]>(`/admin/audit?limit=${pageSize}${pageParam ? `&before=${pageParam}` : ''}`),
     initialPageParam: 0,
-    // Keyingi sahifa — oxirgi yozuv id sidan oldingilari; tóliq bólmagan sahifa — oxiri.
+    // Keyingi sahifa — oxirgi yozuv id sidan oldingilari; töliq bölmagan sahifa — oxiri.
     getNextPageParam: (last) => (last.length < pageSize ? undefined : last[last.length - 1]?.id),
   });
   const items = q.data?.pages.flat() ?? [];

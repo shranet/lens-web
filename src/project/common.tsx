@@ -27,7 +27,7 @@ export function ApplyBadge({ applied, conf }: { applied: { applied_sha: string |
   );
 }
 
-/** Server biriktirilmagan yoki tasdiqlanmagan bólsa — tuşuntiriş (baza/loglar óqilmaydi). Hammasi joyida — null. */
+/** Server biriktirilmagan yoki tasdiqlanmagan bölsa — tuşuntiriş (baza/loglar öqilmaydi). Hammasi joyida — null. */
 export function ServerAlert({ project }: { project: ProjectDetail }) {
   const st = serverState(project.server);
   if (st === 'ok') return null;
@@ -35,7 +35,7 @@ export function ServerAlert({ project }: { project: ProjectDetail }) {
   return <Alert color="orange">{texts.project.unverifiedAlert(project.server.name)}</Alert>;
 }
 
-/** Admin: proyekt serverida db-read.conf ni órnatiş (kórilgan sha bilan, tasdiq bilan); natija modal da. */
+/** Admin: proyekt serverida db-read.conf ni örnatiş (körilgan sha bilan, tasdiq bilan); natija modal da. */
 export function ApplyButton({ project }: { project: ProjectDetail }) {
   const qc = useQueryClient();
   const folder = project.folder;
@@ -86,7 +86,7 @@ export function ApplyButton({ project }: { project: ProjectDetail }) {
   );
 }
 
-/** Admin: git dagi log-read.conf ni tasdiqlaş (kórilgan sha bilan; orada ózgargan bólsa backend 409 qaytaradi). */
+/** Admin: git dagi log-read.conf ni tasdiqlaş (körilgan sha bilan; orada özgargan bölsa backend 409 qaytaradi). */
 export function LogApplyButton({ folder, conf }: { folder: string; conf: LogConf }) {
   const qc = useQueryClient();
   const m = useMutation({
@@ -118,7 +118,7 @@ export function LogApplyButton({ folder, conf }: { folder: string; conf: LogConf
   );
 }
 
-/** Qóllangan va yangi matn farqi: + qóşilgan, - óçgan qatorlar (ózgarmaganlar ham — kontekst uçun). */
+/** Qöllangan va yangi matn farqi: + qöşilgan, - öçgan qatorlar (özgarmaganlar ham — kontekst uçun). */
 function ConfDiff({ before, after }: { before: string; after: string }) {
   const lines = lineDiff(before, after);
   if (!lines.some((l) => l.op !== ' ')) {

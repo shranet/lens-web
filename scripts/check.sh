@@ -1,5 +1,5 @@
 #!/bin/sh
-# typecheck + lint + test + build — konteynerda; node_modules anonim volume da va konteyner bilan óçadi.
+# typecheck + lint + test + build — konteynerda; node_modules anonim volume da va konteyner bilan öçadi.
 # npm keşi — hamma loyihalar uçun umumiy devcache-npm. USB modemda: OFFLINE=1 scripts/check.sh
 set -eu
 cd "$(dirname "$0")/.."

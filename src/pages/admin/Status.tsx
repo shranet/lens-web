@@ -10,7 +10,7 @@ import { CopyBlock, ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
 import { scriptStatusColor as statusColor } from './scriptStatus';
 
-// Tizim holati: backend agentga ulana oladimi va agentning óz tekşiruvlari (papka, SSH kalit, docker, holat papkasi).
+// Tizim holati: backend agentga ulana oladimi va agentning öz tekşiruvlari (papka, SSH kalit, docker, holat papkasi).
 export default function AdminStatusPage() {
   const q = useQuery({ queryKey: ['admin-status'], queryFn: () => get<AdminStatus>('/admin/status'), refetchInterval: 30_000 });
   return (

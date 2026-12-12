@@ -1,4 +1,4 @@
-/* index.html dagi yuklagiç bilan bir xil (sahifa bólagi yuklangunça). */
+/* index.html dagi yuklagiç bilan bir xil (sahifa bölagi yuklangunça). */
 .boot {
   display: flex;
   align-items: center;
@@ -28,7 +28,7 @@
   word-break: break-all;
 }
 
-/* «Qóllaş» oynasidagi diff: qóşilgan va óçgan qatorlar (Mantine rang tokenlari). */
+/* «Qöllaş» oynasidagi diff: qöşilgan va öçgan qatorlar (Mantine rang tokenlari). */
 .diff-add {
   background: var(--mantine-color-green-light);
 }
@@ -66,7 +66,7 @@
   font-style: italic;
 }
 
-/* Skript kóriş: qator raqamlari va highlight.js ranglari (yorug' / qorongi — Mantine rang sxemasi). */
+/* Skript köriş: qator raqamlari va highlight.js ranglari (yoruğ / qoronği — Mantine rang sxemasi). */
 :root {
   --code-num: #8c959f;
   --code-active: #fff8c5;

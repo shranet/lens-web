@@ -43,7 +43,7 @@ createRoot(root).render(
     </Providers>
   </StrictMode>,
 );
-// index.html dagi işga tuşiş tekşiruvi bundan keyin xabar kórsatmaydi.
+// index.html dagi işga tuşiş tekşiruvi bundan keyin xabar körsatmaydi.
 window.__slensMounted = true;
-// Boş sahifa bólagi — sessiya tekşiruvi bilan parallel (birinçi ekran tezroq).
+// Boş sahifa bölagi — sessiya tekşiruvi bilan parallel (birinçi ekran tezroq).
 void loadProjects().catch(() => undefined);

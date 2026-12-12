@@ -10,8 +10,8 @@ import type { OAuthClientInfo } from '@/lib/types';
 import { ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
 
-// OAuth rozilik sahifasi: /oauth/authorize (backend) şu yerga yuboradi. Kirilmagan bólsa — /login va qaytiş.
-// Backend parametrlarni /api/oauth/check da qayta tekşiradi; javob manzili — faqat róyxatdagi loopback URI yoki
+// OAuth rozilik sahifasi: /oauth/authorize (backend) şu yerga yuboradi. Kirilmagan bölsa — /login va qaytiş.
+// Backend parametrlarni /api/oauth/check da qayta tekşiradi; javob manzili — faqat röyxatdagi loopback URI yoki
 // Claude connector callback i.
 
 export default function Authorize() {

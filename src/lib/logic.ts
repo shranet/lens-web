@@ -7,8 +7,8 @@ export type ApplyStatus = 'ok' | 'not_applied' | 'changed' | 'n/a';
 type ConfState = Pick<DbConf, 'present' | 'error' | 'sha'>;
 
 /**
- * Conf (db-read/log-read) holati: conf bor va xatosiz bólsa, qóllangan sha commit qilingan conf sha si bilan
- * teng bólişi kerak; aks holda admin «Qóllaş» bosişi kerak.
+ * Conf (db-read/log-read) holati: conf bor va xatosiz bölsa, qöllangan sha commit qilingan conf sha si bilan
+ * teng bölişi kerak; aks holda admin «Qöllaş» bosişi kerak.
  */
 export function applyStatus(applied: { applied_sha: string | null }, conf: ConfState): ApplyStatus {
   if (!conf.present || conf.error) return 'n/a';
@@ -31,7 +31,7 @@ export function serverState(server: Pick<ProjectServer, 'verified'> | null): Ser
 
 export type DbApplyBlock = 'no_conf' | 'conf_error' | 'no_server' | 'server_unverified' | null;
 
-/** db-read.conf ni qóllab bólmasligi sababi (null — qóllaş mumkin). */
+/** db-read.conf ni qöllab bölmasligi sababi (null — qöllaş mumkin). */
 export function dbApplyBlock(conf: Pick<DbConf, 'present' | 'error'>, server: Pick<ProjectServer, 'verified'> | null): DbApplyBlock {
   if (!conf.present) return 'no_conf';
   if (conf.error) return 'conf_error';
@@ -43,7 +43,7 @@ export function dbApplyBlock(conf: Pick<DbConf, 'present' | 'error'>, server: Pi
 
 export const serverNamePattern = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
-/** Qat'iy IPv4 (4 ta 0..255, boşida nol yóq — Go net.ParseIP kabi). */
+/** Qat'iy IPv4 (4 ta 0..255, boşida nol yöq — Go net.ParseIP kabi). */
 export function isIPv4(s: string): boolean {
   const parts = s.split('.');
   if (parts.length !== 4) return false;
@@ -61,14 +61,14 @@ export function validateServer(v: Pick<ServerInput, 'name' | 'host' | 'port'>): 
   return e;
 }
 
-/** Host yoki port ózgarsa — host kaliti va proyektlarning «Qóllangan» holati qayta boşlanadi. */
+/** Host yoki port özgarsa — host kaliti va proyektlarning «Qöllangan» holati qayta boşlanadi. */
 export function hostKeyResets(old: Pick<ServerInput, 'host' | 'port'>, next: Pick<ServerInput, 'host' | 'port'>): boolean {
   return old.host.trim() !== next.host.trim() || old.port !== next.port;
 }
 
 export const hostPort = (host: string, port: number) => `${host}:${port}`;
 
-/** Repodagidan farq qiladigan (ok bólmagan) skriptlar soni; scripts yóq — null. */
+/** Repodagidan farq qiladigan (ok bölmagan) skriptlar soni; scripts yöq — null. */
 export function scriptsProblems<F extends Pick<ScriptFile, 'status'>>(scripts: { files: F[] } | null): number | null {
   if (!scripts) return null;
   return scripts.files.filter((f) => f.status !== 'ok').length;
@@ -82,7 +82,7 @@ export function parseLineHash(hash: string): number | null {
 
 export type ScriptTab = 'installed' | 'reference' | 'diff';
 
-/** Skript sahifasining tabi: ?tab= qiymati (mavjud bólsa), aks holda farq bólsa — farq, keyin órnatilgan, repodagi. */
+/** Skript sahifasining tabi: ?tab= qiymati (mavjud bölsa), aks holda farq bölsa — farq, keyin örnatilgan, repodagi. */
 export function scriptTab(param: string | null, d: { installed: string | null; reference: string | null; diff: string }): ScriptTab {
   const has: Record<ScriptTab, boolean> = { installed: d.installed !== null, reference: d.reference !== null, diff: !!d.diff };
   if ((param === 'installed' || param === 'reference' || param === 'diff') && has[param]) return param;
@@ -91,8 +91,8 @@ export function scriptTab(param: string | null, d: { installed: string | null; r
 }
 
 /**
- * highlight.js HTML ini qatorlarga bóladi: qator oxirida oçiq <span> lar yopiladi va keyingi qatorda qayta oçiladi
- * (kóp qatorli satr, heredoc). Matndagi `<` va `&` highlight.js da allaqaçon escape qilingan.
+ * highlight.js HTML ini qatorlarga böladi: qator oxirida oçiq <span> lar yopiladi va keyingi qatorda qayta oçiladi
+ * (köp qatorli satr, heredoc). Matndagi `<` va `&` highlight.js da allaqaçon escape qilingan.
  */
 export function splitHighlighted(html: string): string[] {
   const lines: string[] = [];
@@ -118,7 +118,7 @@ export function splitHighlighted(html: string): string[] {
   return lines;
 }
 
-/** Fayl oxiridagi bitta \n — bóş qator emas (qator raqamlari `wc -l` bilan bir xil). */
+/** Fayl oxiridagi bitta \n — böş qator emas (qator raqamlari `wc -l` bilan bir xil). */
 export const trimFinalNewline = (s: string) => (s.endsWith('\n') ? s.slice(0, -1) : s);
 
 export interface SchemaColumn {
@@ -135,7 +135,7 @@ export interface SchemaObject {
   columns: SchemaColumn[];
 }
 
-/** Sxema qatorlarini (tur, obj, name, typ, nullable, def, cmt) obyekt bóyiça guruhlaydi; tartib — kelgan tartib. */
+/** Sxema qatorlarini (tur, obj, name, typ, nullable, def, cmt) obyekt böyiça guruhlaydi; tartib — kelgan tartib. */
 export function groupSchema(data: Rows): SchemaObject[] {
   const idx = (name: string) => data.columns.indexOf(name);
   const iTur = idx('tur');
@@ -162,7 +162,7 @@ export function groupSchema(data: Rows): SchemaObject[] {
   return Array.from(byObj.values());
 }
 
-/** Qidiriş: obyekt nomi yoki ustun nomi bóyiça (katta-kiçik harf farqsiz). */
+/** Qidiriş: obyekt nomi yoki ustun nomi böyiça (katta-kiçik harf farqsiz). */
 export function filterSchema(objs: SchemaObject[], q: string): SchemaObject[] {
   const s = q.trim().toLowerCase();
   if (!s) return objs;
@@ -177,7 +177,7 @@ export function filterSchema(objs: SchemaObject[], q: string): SchemaObject[] {
   return out;
 }
 
-/** MCP server nomi Claude Code da (`lens` — boşqa MCP server bilan tóqnaşadi). */
+/** MCP server nomi Claude Code da (`lens` — boşqa MCP server bilan töqnaşadi). */
 export const mcpServerName = 'slens';
 
 /** Asosiy ulaniş (OAuth): şu buyruq, keyin Claude Code da /mcp → slens → Authenticate. */
@@ -185,7 +185,7 @@ export function mcpAddCommand(origin: string): string {
   return `claude mcp add --transport http ${mcpServerName} ${origin}/mcp`;
 }
 
-/** /authorize sahifasi backend ga óz holiça uzatadigan OAuth parametrlari. */
+/** /authorize sahifasi backend ga öz holiça uzatadigan OAuth parametrlari. */
 export const authorizeKeys = ['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource'] as const;
 
 export type AuthorizeParams = Record<(typeof authorizeKeys)[number], string>;
@@ -193,7 +193,7 @@ export type AuthorizeParams = Record<(typeof authorizeKeys)[number], string>;
 const requiredAuthorizeKeys = ['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method'] as const;
 
 /**
- * Rozilik sahifasi parametrlari (?…): majburiylari bóş bólsa — `missing` da (sahifa xato kórsatadi, backend ga bormaydi).
+ * Rozilik sahifasi parametrlari (?…): majburiylari böş bölsa — `missing` da (sahifa xato körsatadi, backend ga bormaydi).
  * Takroriy parametr — birinçisi (backend /oauth/authorize takrorni allaqaçon rad etgan).
  */
 export function parseAuthorize(search: string): { params: AuthorizeParams; missing: string[] } {
@@ -231,12 +231,12 @@ export function isRunShortcut(e: { key: string; ctrlKey: boolean; metaKey: boole
 const chunkErrorPattern =
   /dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk|ChunkLoadError|Unable to preload CSS|Failed to fetch/i;
 
-/** Sahifa bólagi (dinamik import) yuklanmadi. */
+/** Sahifa bölagi (dinamik import) yuklanmadi. */
 export function isChunkError(err: unknown): boolean {
   return err instanceof Error && chunkErrorPattern.test(`${err.name} ${err.message}`);
 }
 
-/** Sana-vaqtni qisqa kórinişda (mahalliy vaqt). Bóş/notóǵri — "—". */
+/** Sana-vaqtni qisqa körinişda (mahalliy vaqt). Böş/notöğri — "—". */
 export function fmtTime(v: string | null | undefined): string {
   if (!v) return '—';
   const d = new Date(v);
@@ -272,10 +272,10 @@ export interface DiffLine {
   text: string;
 }
 
-/** lineDiff jadvali çegarasi (qatorlar kópaytmasi): undan katta fayllarda — hammasi óçgan, keyin hammasi qóşilgan. */
+/** lineDiff jadvali çegarasi (qatorlar köpaytmasi): undan katta fayllarda — hammasi öçgan, keyin hammasi qöşilgan. */
 const maxDiffCells = 4_000_000;
 
-/** Qatorma-qator diff (eng uzun umumiy ketma-ketlik): eski → yangi. Oxirgi bóş qator hisobga olinmaydi. */
+/** Qatorma-qator diff (eng uzun umumiy ketma-ketlik): eski → yangi. Oxirgi böş qator hisobga olinmaydi. */
 export function lineDiff(oldText: string, newText: string): DiffLine[] {
   const split = (t: string) => (t === '' ? [] : trimFinalNewline(t).split('\n'));
   const a = split(oldText);

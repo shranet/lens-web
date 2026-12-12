@@ -4,17 +4,17 @@ import legacy from '@vitejs/plugin-legacy';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// Eski WebView lar (global qoida "old browsers"): legacy bólaklar + polyfill lar; eng past muhit — package.json
-// "browserslist" (Chrome/Android WebView 61+, iOS Safari 12+). Build oxirida es-check şu róyxat bóyiça tekşiradi.
+// Eski WebView lar (global qoida "old browsers"): legacy bölaklar + polyfill lar; eng past muhit — package.json
+// "browserslist" (Chrome/Android WebView 61+, iOS Safari 12+). Build oxirida es-check şu röyxat böyiça tekşiradi.
 export default defineConfig({
   plugins: [react(), legacy({ modernPolyfills: true, renderLegacyChunks: true })],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
-    // Mantine bitta vendor bólak (~115 kB gzip) — ogohlantiriş çegarasi undan yuqori.
+    // Mantine bitta vendor bölak (~115 kB gzip) — ogohlantiriş çegarasi undan yuqori.
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
-        // Katta kutubxonalar óz bólaklarida: deploy lar orasida keşda qoladi. Sahifalar — router dagi lazy bólaklar.
+        // Katta kutubxonalar öz bölaklarida: deploy lar orasida keşda qoladi. Sahifalar — router dagi lazy bölaklar.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
           if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/.test(id)) return 'react';

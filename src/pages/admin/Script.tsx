@@ -11,7 +11,7 @@ import { CopyIcon, ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
 import { scriptStatusColor } from './scriptStatus';
 
-// Bitta skript: órnatilgan (papkadagi), repodagi va farq — rang bilan, qator raqamlari havola (`?tab=…#L12`).
+// Bitta skript: örnatilgan (papkadagi), repodagi va farq — rang bilan, qator raqamlari havola (`?tab=…#L12`).
 export default function AdminScriptPage() {
   const { name = '' } = useParams();
   const [params] = useSearchParams();
@@ -96,7 +96,7 @@ function CodeView({ text, language, tab }: { text: string; language: CodeLanguag
   const navigate = useNavigate();
   const active = parseLineHash(location.hash);
 
-  // Sahifa havola bilan oçilganda — óşa qatorga (bir marta; qator raqamini bosganda sakramaydi).
+  // Sahifa havola bilan oçilganda — öşa qatorga (bir marta; qator raqamini bosganda sakramaydi).
   const scrolled = useRef(false);
   useEffect(() => {
     if (scrolled.current) return;

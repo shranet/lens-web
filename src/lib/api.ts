@@ -1,6 +1,6 @@
 import { texts } from '@/texts';
 
-// Yagona API mijoz: hamma sórov şu yerdan. Cookie sessiya şu domenda (same-origin). Xato formati: {error, message}.
+// Yagona API mijoz: hamma sörov şu yerdan. Cookie sessiya şu domenda (same-origin). Xato formati: {error, message}.
 
 export class ApiError extends Error {
   readonly status: number;
@@ -18,7 +18,7 @@ export function isUnauthorized(err: unknown): boolean {
   return err instanceof ApiError && err.status === 401;
 }
 
-/** Xatoning foydalanuvçiga kórsatiladigan matni. */
+/** Xatoning foydalanuvçiga körsatiladigan matni. */
 export function errorMessage(err: unknown): string {
   if (err instanceof ApiError) return err.message;
   if (err instanceof Error && err.message) return err.message;
@@ -61,7 +61,7 @@ export const put = <T>(path: string, body: unknown) => api<T>('PUT', path, body)
 export const patch = <T>(path: string, body: unknown) => api<T>('PATCH', path, body);
 export const del = <T>(path: string) => api<T>('DELETE', path);
 
-/** Yól segmenti (papka nomi, id). */
+/** Yöl segmenti (papka nomi, id). */
 export const seg = (v: string | number) => encodeURIComponent(String(v));
 
 /** Brauzer amallari — testda almaştiriş uçun. */

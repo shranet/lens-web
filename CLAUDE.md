@@ -1,13 +1,13 @@
 # lens-web (shranet-lens)
 
-React panel: prod baza (faqat óqiş), prod loglar, dev konteynerlar. API kontrakti va arxitektura —
+React panel: prod baza (faqat öqiş), prod loglar, dev konteynerlar. API kontrakti va arxitektura —
 `../lens-docs/README.md`. Backend (`../lens-backend`) va docs (`../lens-docs`) — boşqa sessiyalarniki, bu repodan
-ózgartirilmaydi.
+özgartirilmaydi.
 
 - Stack: React 19, Vite 7, TypeScript 5.9, Mantine 9.7, TanStack Query 5, react-router 7 (versiyalar ruvex-lens/lens-web
-  bilan bir xil). i18n yóq: hamma matn `src/texts.ts` da, ózbek lotin, yangi alifbo (ó ǵ ş ç).
+  bilan bir xil). i18n yöq: hamma matn `src/texts.ts` da, özbek lotin, yangi alifbo (ö ğ ş ç).
 - MCP OAuth rozilik sahifasi — SPA `/authorize` (`pages/Authorize.tsx`); OAuth API (`/oauth/*`) — backend.
-- Tuzilma: `src/lib` (API mijoz, sessiya, sof mantiq + testlar), `src/pages` (har biri lazy bólak), `src/project`
+- Tuzilma: `src/lib` (API mijoz, sessiya, sof mantiq + testlar), `src/pages` (har biri lazy bölak), `src/project`
   (proyekt sahifasi tablari), `src/router.tsx`, `src/Shell.tsx`.
 - Eski WebView: `@vitejs/plugin-legacy` (browserslist: Chrome/Android 61+, iOS 12+), build oxirida
   `es-check checkBrowser`; `index.html` da inline yuklagiç va ES5 işga tuşiş tekşiruvi (`window.__slensMounted`).

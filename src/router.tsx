@@ -5,8 +5,8 @@ import { isChunkError } from './lib/logic';
 import { ChunkErrorScreen, ErrorAlert, PageLoader } from './lib/ui';
 import { texts } from './texts';
 
-// Har sahifa — óz bólagi (route lazy). Bólak yuklanmasa — «Yuklab bólmadi — qayta uriniş» (sahifa qayta yuklanadi);
-// xato elementi Shell içida (menyu kórinib turadi).
+// Har sahifa — öz bölagi (route lazy). Bölak yuklanmasa — «Yuklab bölmadi — qayta uriniş» (sahifa qayta yuklanadi);
+// xato elementi Shell içida (menyu körinib turadi).
 
 type PageModule = { default: ComponentType };
 const page = (load: () => Promise<PageModule>) => async () => ({ Component: (await load()).default });
@@ -29,7 +29,7 @@ export const router = createBrowserRouter([
     HydrateFallback: PageLoader,
   },
   {
-    // OAuth rozilik (Claude Code /mcp → Authenticate): menyusiz, óz kiriş tekşiruvi bilan.
+    // OAuth rozilik (Claude Code /mcp → Authenticate): menyusiz, öz kiriş tekşiruvi bilan.
     path: '/authorize',
     lazy: page(() => import('./pages/Authorize')),
     errorElement: <RouteError />,

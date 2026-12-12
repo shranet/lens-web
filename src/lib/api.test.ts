@@ -10,7 +10,7 @@ function mockFetch(status: number, body: string) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('api', () => {
-  it('JSON javob va sórov tanasi', async () => {
+  it('JSON javob va sörov tanasi', async () => {
     const fn = mockFetch(200, '{"id":1}');
     await expect(api('POST', '/x', { a: 1 })).resolves.toEqual({ id: 1 });
     const [url, init] = fn.mock.calls[0] as unknown as [string, RequestInit];
@@ -19,15 +19,15 @@ describe('api', () => {
   });
 
   it('xato — {error, message}', async () => {
-    mockFetch(403, '{"error":"forbidden","message":"Ruxsat yóq"}');
+    mockFetch(403, '{"error":"forbidden","message":"Ruxsat yöq"}');
     const err = await api('GET', '/x').catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).status).toBe(403);
     expect((err as ApiError).code).toBe('forbidden');
-    expect((err as ApiError).message).toBe('Ruxsat yóq');
+    expect((err as ApiError).message).toBe('Ruxsat yöq');
   });
 
-  it('JSON bólmagan xato javobi', async () => {
+  it('JSON bölmagan xato javobi', async () => {
     mockFetch(502, 'Bad Gateway');
     const err = (await api('GET', '/x').catch((e: unknown) => e)) as ApiError;
     expect(err.code).toBe('http_502');

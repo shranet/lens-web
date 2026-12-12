@@ -11,7 +11,7 @@ import { texts } from '@/texts';
 
 export const usersKey = ['admin-users'] as const;
 
-/** Admin qóşgan proyektlar (admin uçun /projects — hammasi). */
+/** Admin qöşgan proyektlar (admin uçun /projects — hammasi). */
 function useProjectFolders() {
   return useQuery({
     queryKey: ['admin-user-projects'],
@@ -172,7 +172,7 @@ function EditForm({ user, onDone }: { user: AdminUser; onDone: () => void }) {
   const [v, setV] = useState({ name: user.name, is_admin: user.is_admin, blocked: user.blocked, password: '' });
   const m = useMutation({
     mutationFn: () => {
-      // Faqat ózgargan maydonlar.
+      // Faqat özgargan maydonlar.
       const body: Record<string, unknown> = {};
       if (v.name !== user.name) body.name = v.name;
       if (v.is_admin !== user.is_admin) body.is_admin = v.is_admin;
@@ -221,7 +221,7 @@ function EditForm({ user, onDone }: { user: AdminUser; onDone: () => void }) {
   );
 }
 
-/** Proyekt ruxsatlari: belgilanganlar — user panelda va MCP da faqat şularni kóradi. */
+/** Proyekt ruxsatlari: belgilanganlar — user panelda va MCP da faqat şularni köradi. */
 function AccessForm({ user, onDone }: { user: AdminUser; onDone: () => void }) {
   const qc = useQueryClient();
   const folders = useProjectFolders();

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { browser, errorMessage } from './api';
 import { texts } from '@/texts';
 
-/** index.html dagi yuklagiçning ózi (sakraşsiz). */
+/** index.html dagi yuklagiçning özi (sakraşsiz). */
 export function PageLoader() {
   return (
     <div className="boot" role="status" aria-label={texts.common.loading}>

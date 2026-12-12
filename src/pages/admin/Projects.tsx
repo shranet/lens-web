@@ -152,7 +152,7 @@ export default function AdminProjects() {
   );
 }
 
-/** Proyekt serveri (bittadan kóp emas); bori ózgartirilsa — tasdiq (qóllangan conf holati qayta boşlanadi). */
+/** Proyekt serveri (bittadan köp emas); bori özgartirilsa — tasdiq (qöllangan conf holati qayta boşlanadi). */
 function ServerSelect({ folder, servers }: { folder: string; servers: Server[] }) {
   const qc = useQueryClient();
   const current = servers.find((s) => s.projects.includes(folder)) ?? null;

@@ -8,7 +8,7 @@ export const meKey = ['me'] as const;
 
 declare module '@tanstack/react-query' {
   interface Register {
-    // silent — xato sahifaning ózida kórsatiladi (global bildiriş yóq); noLogout — 401 sessiya tugaşi emas (login, parol).
+    // silent — xato sahifaning özida körsatiladi (global bildiriş yöq); noLogout — 401 sessiya tugaşi emas (login, parol).
     mutationMeta: { silent?: boolean; noLogout?: boolean };
   }
 }
@@ -22,7 +22,7 @@ export function notifyOk(message: string) {
 }
 
 export function createQueryClient(): QueryClient {
-  // 401 — sessiya tugagan: joriy user null bóladi, RequireAuth /login ga qaytaradi.
+  // 401 — sessiya tugagan: joriy user null böladi, RequireAuth /login ga qaytaradi.
   const logout = () => client.setQueryData(meKey, null);
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
@@ -49,7 +49,7 @@ export function createQueryClient(): QueryClient {
   return client;
 }
 
-/** Joriy user; kirilmagan bólsa null (401 xato emas). */
+/** Joriy user; kirilmagan bölsa null (401 xato emas). */
 export function useMe() {
   return useQuery({
     queryKey: meKey,

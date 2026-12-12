@@ -35,7 +35,7 @@ export interface ProjectServer {
   verified: boolean;
 }
 
-/** db-read.conf: git dagi (sha) va proyekt serverida qóllangan (applied_*). */
+/** db-read.conf: git dagi (sha) va proyekt serverida qöllangan (applied_*). */
 export interface DbConf {
   present: boolean;
   sha: string;
@@ -44,11 +44,11 @@ export interface DbConf {
   text: string;
   applied_sha: string | null;
   applied_at: string | null;
-  /** Qóllangan matn — «Qóllaş» oynasida yangi matn bilan diff uçun. */
+  /** Qöllangan matn — «Qöllaş» oynasida yangi matn bilan diff uçun. */
   applied_text: string | null;
 }
 
-/** log-read.conf: git dagi (project, sha) va admin qóllagan (applied_*); loglar faqat applied_project bilan. */
+/** log-read.conf: git dagi (project, sha) va admin qöllagan (applied_*); loglar faqat applied_project bilan. */
 export interface LogConf {
   present: boolean;
   project: string;
@@ -146,7 +146,7 @@ export interface ScriptFile {
   diff: string;
 }
 
-/** «Skriptlar» ró'yxati (diff siz). */
+/** «Skriptlar» rö'yxati (diff siz). */
 export interface ScriptsList {
   dir: string;
   files: Pick<ScriptFile, 'name' | 'role' | 'status'>[];
@@ -154,7 +154,7 @@ export interface ScriptsList {
   review_cmd: string;
 }
 
-/** Bitta skript: órnatilgan (papkadagi) va repodagi matn; yóq tomoni null. */
+/** Bitta skript: örnatilgan (papkadagi) va repodagi matn; yöq tomoni null. */
 export interface ScriptDetail {
   name: string;
   role: string;
@@ -164,7 +164,7 @@ export interface ScriptDetail {
   diff: string;
 }
 
-/** Egasi órnatgan server skriptlari va repodagi versiya farqi. */
+/** Egasi örnatgan server skriptlari va repodagi versiya farqi. */
 export interface ScriptsStatus {
   dir: string;
   files: ScriptFile[];

@@ -17,7 +17,7 @@ export function DevTab({ project }: { project: ProjectDetail }) {
     queryKey: key,
     queryFn: () => get<DevInfo>(`/projects/${seg(folder)}/dev`),
     enabled: project.devbox.present,
-    // Yiǵilayotganda har 3 s da holat va log.
+    // Yiğilayotganda har 3 s da holat va log.
     refetchInterval: (query) => (query.state.data?.state === 'building' ? 3000 : false),
   });
   const action = useMutation({

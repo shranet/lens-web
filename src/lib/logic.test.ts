@@ -28,12 +28,12 @@ import {
 
 describe('applyStatus', () => {
   const conf = { present: true, error: '', sha: 'abc' };
-  it('qóllanmagan, ózgargan, qóllangan', () => {
+  it('qöllanmagan, özgargan, qöllangan', () => {
     expect(applyStatus({ applied_sha: null }, conf)).toBe('not_applied');
     expect(applyStatus({ applied_sha: 'old' }, conf)).toBe('changed');
     expect(applyStatus({ applied_sha: 'abc' }, conf)).toBe('ok');
   });
-  it('conf yóq yoki xatoli — qóllaş kerak emas', () => {
+  it('conf yöq yoki xatoli — qöllaş kerak emas', () => {
     expect(needsApply({ applied_sha: null }, { ...conf, present: false })).toBe(false);
     expect(needsApply({ applied_sha: 'old' }, { ...conf, error: 'bad line' })).toBe(false);
     expect(needsApply({ applied_sha: 'old' }, conf)).toBe(true);
@@ -107,7 +107,7 @@ describe('groupSchema', () => {
       ['view', 'public.v_daily', 'day', 'date', 'YES', '', ''],
     ],
   };
-  it('obyekt bóyiça guruhlaydi', () => {
+  it('obyekt böyiça guruhlaydi', () => {
     const g = groupSchema(data);
     expect(g.map((o) => o.obj)).toEqual(['public.users', 'public.v_daily']);
     expect(g[0]?.columns.map((c) => c.name)).toEqual(['id', 'login']);
@@ -154,7 +154,7 @@ describe('fmtDetail', () => {
   });
 });
 
-describe('skript kóriş', () => {
+describe('skript köriş', () => {
   it('parseLineHash', () => {
     expect(parseLineHash('#L12')).toBe(12);
     expect(parseLineHash('#L1')).toBe(1);
@@ -213,7 +213,7 @@ describe('skript kóriş', () => {
 describe('highlightLines', () => {
   const plain = (html: string) =>
     html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
-  it('bash: qatorlar soni va matni ózgarmaydi (heredoc, kóp qatorli satr)', () => {
+  it('bash: qatorlar soni va matni özgarmaydi (heredoc, köp qatorli satr)', () => {
     const src = '#!/bin/bash\nset -eu\ncat <<EOF\na < b && "c"\nEOF\nx="1\n2" # izoh\n\necho "$x" \'q\'\n';
     const lines = highlightLines(src, 'bash');
     expect(lines.map(plain)).toEqual(src.slice(0, -1).split('\n'));
@@ -247,7 +247,7 @@ describe('OAuth rozilik', () => {
       resource: 'https://long.uz/mcp',
     });
   });
-  it('parseAuthorize: yóq majburiylar, ixtiyoriylar bóş', () => {
+  it('parseAuthorize: yöq majburiylar, ixtiyoriylar böş', () => {
     const { params, missing } = parseAuthorize('?client_id=a&client_id=b&foo=1');
     expect(params.client_id).toBe('a');
     expect(params.state).toBe('');

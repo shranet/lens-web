@@ -1,10 +1,10 @@
-# SPA ni beradi va /api, /mcp, /oauth, OAuth .well-known ni backend ga proksilaydi (bir domen: CORS yóq, cookie sessiya şu domenda).
+# SPA ni beradi va /api, /mcp, /oauth, OAuth .well-known ni backend ga proksilaydi (bir domen: CORS yöq, cookie sessiya şu domenda).
 #   API_UPSTREAM  backend manzili (standart backend:8080, compose dagi servis nomi)
 {
 	admin off
 	auto_https off
 	# Oldida long-router (long.uz, PVDS tunneli) yoki Tailscale: rootless docker da manba IP doim xususiy tarmoqdan.
-	# PVDS qóygan X-Real-IP va X-Forwarded-Proto: https şu proksilardan saqlanadi (cookie Secure, login çeklovi).
+	# PVDS qöygan X-Real-IP va X-Forwarded-Proto: https şu proksilardan saqlanadi (cookie Secure, login çeklovi).
 	servers {
 		trusted_proxies static private_ranges 100.64.0.0/10
 		client_ip_headers X-Real-IP X-Forwarded-For
@@ -30,21 +30,21 @@
 	# sahifasi esa SPA dagi /authorize.
 	@backend path /api/* /mcp /mcp/* /oauth/* /.well-known/oauth-protected-resource* /.well-known/oauth-authorization-server*
 	handle @backend {
-		# MCP javoblari oqim bólişi mumkin — bufersiz.
+		# MCP javoblari oqim bölişi mumkin — bufersiz.
 		reverse_proxy {$API_UPSTREAM:backend:8080} {
 			header_up X-Real-IP {client_ip}
 			flush_interval -1
 		}
 	}
 
-	# Boşqa .well-known yóllari — 404 (SPA index.html 200 bilan qaytsa, mijozlar uni JSON deb óqib adaşadi).
+	# Boşqa .well-known yöllari — 404 (SPA index.html 200 bilan qaytsa, mijozlar uni JSON deb öqib adaşadi).
 	handle /.well-known/* {
 		respond 404
 	}
 
 	handle /assets/* {
 		root * /srv
-		# Uzoq keş faqat mavjud faylga (yóq asset ning 404 i keşlanmasin).
+		# Uzoq keş faqat mavjud faylga (yöq asset ning 404 i keşlanmasin).
 		@exists file
 		header @exists Cache-Control "public, max-age=31536000, immutable"
 		file_server
