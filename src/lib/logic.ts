@@ -204,18 +204,23 @@ export function parseAuthorize(search: string): { params: AuthorizeParams; missi
   return { params, missing };
 }
 
+/** Claude connectorlari (claude.ai, Desktop, mobil) callback i — backend dagi webRedirects bilan bir xil. */
+export const claudeCallbacks = ['https://claude.ai/api/mcp/auth_callback', 'https://claude.com/api/mcp/auth_callback'];
+
 /**
- * Backend qaytargan redirect — faqat loopback http (Claude Code ning lokal porti). Boşqa manzilga heç qaçon
- * yuborilmaydi (backend ham tekşiradi; bu — ikkinçi qatlam).
+ * Backend qaytargan redirect — loopback http (Claude Code ning lokal porti) yoki Claude connector callback i. Boşqa
+ * manzilga heç qaçon yuborilmaydi (backend ham tekşiradi; bu — ikkinçi qatlam).
  */
-export function isLoopbackRedirect(raw: string): boolean {
+export function isAllowedRedirect(raw: string): boolean {
   let u: URL;
   try {
     u = new URL(raw);
   } catch {
     return false;
   }
-  return u.protocol === 'http:' && !u.username && !u.password && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
+  if (u.username || u.password) return false;
+  if (u.protocol === 'https:') return claudeCallbacks.includes(u.origin + u.pathname);
+  return u.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
 }
 
 /** Ctrl+Enter yoki ⌘+Enter. */

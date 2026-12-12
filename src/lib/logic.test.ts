@@ -16,7 +16,7 @@ import {
   hostPort,
   isChunkError,
   isIPv4,
-  isLoopbackRedirect,
+  isAllowedRedirect,
   isRunShortcut,
   mcpAddCommand,
   parseAuthorize,
@@ -254,14 +254,20 @@ describe('OAuth rozilik', () => {
     expect('foo' in params).toBe(false);
     expect(missing).toEqual(['response_type', 'redirect_uri', 'code_challenge', 'code_challenge_method']);
   });
-  it('isLoopbackRedirect', () => {
-    expect(isLoopbackRedirect('http://localhost:5555/callback?code=x&state=y')).toBe(true);
-    expect(isLoopbackRedirect('http://127.0.0.1:1/cb')).toBe(true);
-    expect(isLoopbackRedirect('http://[::1]:8080/cb')).toBe(true);
-    expect(isLoopbackRedirect('https://localhost/cb')).toBe(false);
-    expect(isLoopbackRedirect('http://localhost.evil.example/cb')).toBe(false);
-    expect(isLoopbackRedirect('http://user@localhost/cb')).toBe(false);
-    expect(isLoopbackRedirect('javascript:alert(1)')).toBe(false);
-    expect(isLoopbackRedirect('/relative')).toBe(false);
+  it('isAllowedRedirect', () => {
+    expect(isAllowedRedirect('https://claude.ai/api/mcp/auth_callback?code=x&state=y')).toBe(true);
+    expect(isAllowedRedirect('https://claude.com/api/mcp/auth_callback?code=x')).toBe(true);
+    expect(isAllowedRedirect('https://claude.ai/api/mcp/auth_callback/x?code=x')).toBe(false);
+    expect(isAllowedRedirect('https://claude.ai.evil.example/api/mcp/auth_callback')).toBe(false);
+    expect(isAllowedRedirect('https://u@claude.ai/api/mcp/auth_callback')).toBe(false);
+    expect(isAllowedRedirect('http://claude.ai/api/mcp/auth_callback')).toBe(false);
+    expect(isAllowedRedirect('http://localhost:5555/callback?code=x&state=y')).toBe(true);
+    expect(isAllowedRedirect('http://127.0.0.1:1/cb')).toBe(true);
+    expect(isAllowedRedirect('http://[::1]:8080/cb')).toBe(true);
+    expect(isAllowedRedirect('https://localhost/cb')).toBe(false);
+    expect(isAllowedRedirect('http://localhost.evil.example/cb')).toBe(false);
+    expect(isAllowedRedirect('http://user@localhost/cb')).toBe(false);
+    expect(isAllowedRedirect('javascript:alert(1)')).toBe(false);
+    expect(isAllowedRedirect('/relative')).toBe(false);
   });
 });

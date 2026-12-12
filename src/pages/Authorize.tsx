@@ -4,14 +4,15 @@ import { IconPlugConnected } from '@tabler/icons-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Navigate, useLocation } from 'react-router-dom';
 import { post } from '@/lib/api';
-import { isLoopbackRedirect, parseAuthorize } from '@/lib/logic';
+import { claudeCallbacks, isAllowedRedirect, parseAuthorize } from '@/lib/logic';
 import { useMe } from '@/lib/session';
 import type { OAuthClientInfo } from '@/lib/types';
 import { ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
 
 // OAuth rozilik sahifasi: /oauth/authorize (backend) şu yerga yuboradi. Kirilmagan bólsa — /login va qaytiş.
-// Backend parametrlarni /api/oauth/check da qayta tekşiradi; javob manzili — faqat róyxatdagi loopback URI.
+// Backend parametrlarni /api/oauth/check da qayta tekşiradi; javob manzili — faqat róyxatdagi loopback URI yoki
+// Claude connector callback i.
 
 export default function Authorize() {
   const me = useMe();
@@ -45,7 +46,7 @@ function Consent({ params, user, login }: { params: ReturnType<typeof parseAutho
   const decide = useMutation({
     mutationFn: async (approve: boolean) => {
       const r = await post<{ redirect: string }>('/oauth/approve', { ...params, approve });
-      if (!isLoopbackRedirect(r.redirect)) throw new Error(texts.oauth.badRedirect);
+      if (!isAllowedRedirect(r.redirect)) throw new Error(texts.oauth.badRedirect);
       return r.redirect;
     },
     meta: { silent: true },
@@ -89,7 +90,7 @@ function Consent({ params, user, login }: { params: ReturnType<typeof parseAutho
           {c.redirect_uri}
         </Text>
         <Text size="xs" c="dimmed">
-          {texts.oauth.redirectHint}
+          {claudeCallbacks.includes(c.redirect_uri) ? texts.oauth.redirectHintClaude : texts.oauth.redirectHint}
         </Text>
       </Stack>
       <Text size="xs" c="dimmed">
@@ -97,7 +98,7 @@ function Consent({ params, user, login }: { params: ReturnType<typeof parseAutho
       </Text>
       {decide.isError && <ErrorAlert error={decide.error} />}
       {done ? (
-        <Alert color="green">{texts.oauth.done}</Alert>
+        <Alert color="green">{claudeCallbacks.includes(c.redirect_uri) ? texts.oauth.doneClaude : texts.oauth.done}</Alert>
       ) : (
         <Group justify="flex-end">
           <Button variant="default" disabled={decide.isPending} onClick={() => decide.mutate(false)}>
