@@ -96,9 +96,10 @@ export const texts = {
     size: 'Hajm',
     mtime: 'Özgargan',
     empty: "Bu papkada fayl yöq.",
-    emptyAdmin: "Bu papkada fayl yöq. «Yuklaş» tugmasi yoki faylni şu yerga taşlang.",
+    emptyAdmin: "Bu papkada fayl yöq. Faylni şu yerga taşlang, Ctrl+V bilan qöying yoki «Yuklaş» ni bosing.",
     readOnly: "Fayllarni faqat admin yuklaydi va özgartiradi. Siz va AI ingiz (MCP: files_list, file_read) köra olasiz.",
-    dropHint: 'Fayllarni sahifaga taşlab ham yuklasa böladi.',
+    dropHint: 'Faylni sahifaga taşlang yoki Ctrl+V bilan buferdan qöying (skrinşot ham).',
+    dropHere: (dir: string) => `Taşlang — «${dir}» ga yuklanadi`,
     usage: (used: string, max: string, files: number, maxFile: string) =>
       `Band: ${used} / ${max}, ${files} ta fayl. Bitta fayl ${maxFile} gaça.`,
     uploading: (name: string, i: number, n: number) => (n > 1 ? `Yuklanmoqda (${i}/${n}): ${name}` : `Yuklanmoqda: ${name}`),

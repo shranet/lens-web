@@ -187,12 +187,20 @@
   font-weight: 600;
 }
 
-/* Fayllar: sudrab taşlaş joyi. */
-.files-drop {
-  transition: outline-color 120ms;
-  outline: 2px dashed transparent;
-  outline-offset: -2px;
+/* Fayllar: sudrab taşlaşda butun sahifa ustida. */
+.files-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--mantine-color-blue-6);
+  background: rgba(34, 139, 230, 0.08);
+  border: 3px dashed var(--mantine-color-blue-5);
+  pointer-events: none;
 }
-.files-drop.active {
-  outline-color: var(--mantine-color-blue-5);
+.files-overlay > * + * {
+  margin-top: 8px;
 }

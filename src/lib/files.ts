@@ -44,6 +44,30 @@ export function nameError(name: string): string | null {
   return null;
 }
 
+const pasteExt: Record<string, string> = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/gif': '.gif', 'image/webp': '.webp' };
+
+/** Buferdan qöyilgan fayl nomi: brauzer bergan umumiy nom ("image.png", böş) örniga "rasm-2026-12-17-153012.png";
+ * bir neça fayl — "-2", "-3". Haqiqiy nomli fayl (fayl menejeridan nusxalangan) öz nomida qoladi. */
+export function pastedName(name: string, type: string, now: Date, index = 0): string {
+  if (name && !/^image\.(png|jpe?g|gif|webp)$/i.test(name)) return name;
+  const p = (n: number) => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}`;
+  const ext = name ? name.slice(name.lastIndexOf('.')).toLowerCase() : (pasteExt[type] ?? '');
+  return `${type.startsWith('image/') || name ? 'rasm' : 'fayl'}-${stamp}${index > 0 ? `-${index + 1}` : ''}${ext}`;
+}
+
+/** Sudralayotgan narsa fayl(lar)mi (matn yoki havola emas). */
+export function hasFiles(dt: DataTransfer | null): boolean {
+  return !!dt && Array.prototype.indexOf.call(dt.types, 'Files') >= 0;
+}
+
+/** Fokus matn maydonida — Ctrl+V matnni şu yerga qöysin, fayl yuklanmasin. */
+export function isTyping(el: Element | null): boolean {
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el as HTMLElement).isContentEditable === true;
+}
+
 const viewable = /\.(png|jpe?g|gif|webp|pdf|txt|md|csv|json|log|ya?ml|xml|sql)$/i;
 
 /** Brauzerda oçsa böladimi (rasm, PDF, matn; qolgani — yuklab oliş). */

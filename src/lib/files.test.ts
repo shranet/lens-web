@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from './api';
-import { CHUNK, canView, cleanDir, crumbs, fmtSize, joinPath, nameError, parentPath, rawUrl, uploadFile, type SendChunk } from './files';
+import { CHUNK, canView, hasFiles, isTyping, pastedName, cleanDir, crumbs, fmtSize, joinPath, nameError, parentPath, rawUrl, uploadFile, type SendChunk } from './files';
 
 describe('yöllar', () => {
   it('join, parent, clean, crumbs', () => {
@@ -26,6 +26,25 @@ describe('yöllar', () => {
     expect(canView('Rasm.PNG')).toBe(true);
     expect(canView('narx.xlsx')).toBe(false);
     expect(rawUrl('ruvex-shop', 'docs/a b.pdf', true)).toBe('/api/projects/ruvex-shop/files/raw?path=docs%2Fa+b.pdf&view=1');
+  });
+});
+
+describe('buferdan va sudrab', () => {
+  const now = new Date(2026, 11, 17, 15, 30, 7);
+  it('skrinşot nomi', () => {
+    expect(pastedName('image.png', 'image/png', now)).toBe('rasm-2026-12-17-153007.png');
+    expect(pastedName('', 'image/jpeg', now, 1)).toBe('rasm-2026-12-17-153007-2.jpg');
+    expect(pastedName('', 'application/octet-stream', now)).toBe('fayl-2026-12-17-153007');
+    expect(pastedName('TZ v2.pdf', 'application/pdf', now)).toBe('TZ v2.pdf');
+  });
+  it('fayl sudralyaptimi, fokus matnda', () => {
+    expect(hasFiles({ types: ['Files'] } as unknown as DataTransfer)).toBe(true);
+    expect(hasFiles({ types: ['text/plain'] } as unknown as DataTransfer)).toBe(false);
+    expect(hasFiles(null)).toBe(false);
+    expect(isTyping({ tagName: 'INPUT' } as Element)).toBe(true);
+    expect(isTyping({ tagName: 'DIV', isContentEditable: true } as unknown as Element)).toBe(true);
+    expect(isTyping({ tagName: 'BUTTON' } as Element)).toBe(false);
+    expect(isTyping(null)).toBe(false);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActionIcon,
   Alert,
@@ -30,7 +30,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { errorMessage, get, post, seg } from '@/lib/api';
-import { canView, cleanDir, crumbs, fmtSize, joinPath, nameError, parentPath, rawUrl, uploadFile } from '@/lib/files';
+import { canView, cleanDir, crumbs, fmtSize, hasFiles, isTyping, joinPath, nameError, parentPath, pastedName, rawUrl, uploadFile } from '@/lib/files';
 import { fmtTime } from '@/lib/logic';
 import { notifyError, notifyOk } from '@/lib/session';
 import type { FileEntry, FilesList, ProjectDetail } from '@/lib/types';
@@ -72,16 +72,19 @@ export function FilesTab({ project }: { project: ProjectDetail }) {
     onError: notifyError,
   });
 
-  async function uploadAll(list: FileList | File[]) {
+  // pasted — buferdan (Ctrl+V): skrinşot kabi umumiy nomlar ("image.png") sana-vaqtli nom oladi.
+  async function uploadAll(list: FileList | File[], pasted = false) {
     const all = Array.from(list);
     if (!all.length || upload) return;
     const saved: string[] = [];
+    const now = new Date();
     try {
       for (const [i, f] of all.entries()) {
-        const err = nameError(f.name);
-        if (err) throw new Error(`${f.name}: ${err}`);
-        setUpload({ name: f.name, sent: 0, total: f.size, index: i + 1, count: all.length });
-        saved.push(await uploadFile(folder, joinPath(dir, f.name), f, (sent) => setUpload((u) => (u ? { ...u, sent } : u))));
+        const name = pasted ? pastedName(f.name, f.type, now, i) : f.name;
+        const err = nameError(name);
+        if (err) throw new Error(`${name}: ${err}`);
+        setUpload({ name, sent: 0, total: f.size, index: i + 1, count: all.length });
+        saved.push(await uploadFile(folder, joinPath(dir, name), f, (sent) => setUpload((u) => (u ? { ...u, sent } : u))));
       }
       notifyOk(texts.files.uploaded(saved.length));
     } catch (e) {
@@ -92,11 +95,56 @@ export function FilesTab({ project }: { project: ProjectDetail }) {
     }
   }
 
-  const onDrop = (e: DragEvent) => {
-    e.preventDefault();
-    setDrag(false);
-    if (canEdit && e.dataTransfer.files.length) void uploadAll(e.dataTransfer.files);
-  };
+  // Ctrl+V va sudrab taşlaş butun sahifada (admin): tugma bosiş şart emas. Taşlangan fayl brauzerda oçilib ketmasin —
+  // window da ham ushlanadi. Handler har renderda yangilanadi (joriy papka), listenerlar esa bir marta.
+  const latest = useRef(uploadAll);
+  useEffect(() => {
+    latest.current = uploadAll;
+  });
+  useEffect(() => {
+    if (!canEdit) return;
+    let depth = 0;
+    const onPaste = (e: ClipboardEvent) => {
+      const list = e.clipboardData?.files;
+      if (!list || list.length === 0 || isTyping(document.activeElement)) return;
+      e.preventDefault();
+      void latest.current(list, true);
+    };
+    const onEnter = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      depth++;
+      setDrag(true);
+    };
+    const onOver = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDrag(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      depth = 0;
+      setDrag(false);
+      if (e.dataTransfer?.files.length) void latest.current(e.dataTransfer.files);
+    };
+    window.addEventListener('paste', onPaste);
+    window.addEventListener('dragenter', onEnter);
+    window.addEventListener('dragover', onOver);
+    window.addEventListener('dragleave', onLeave);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('paste', onPaste);
+      window.removeEventListener('dragenter', onEnter);
+      window.removeEventListener('dragover', onOver);
+      window.removeEventListener('dragleave', onLeave);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, [canEdit]);
 
   const askName = (title: string, initial: string, onOk: (name: string) => void) =>
     modals.open({ title, children: <NameForm initial={initial} onOk={onOk} /> });
@@ -116,15 +164,13 @@ export function FilesTab({ project }: { project: ProjectDetail }) {
     });
 
   return (
-    <Stack
-      onDragOver={(e) => {
-        if (!canEdit) return;
-        e.preventDefault();
-        setDrag(true);
-      }}
-      onDragLeave={() => setDrag(false)}
-      onDrop={onDrop}
-    >
+    <Stack>
+      {drag && (
+        <div className="files-overlay">
+          <IconUpload size={40} />
+          <Text fw={600}>{texts.files.dropHere(dir || texts.files.root)}</Text>
+        </div>
+      )}
       <Group justify="space-between">
         <Breadcrumbs>
           <Anchor component="button" type="button" onClick={() => go('')}>
@@ -172,7 +218,7 @@ export function FilesTab({ project }: { project: ProjectDetail }) {
       ) : q.isError ? (
         <ErrorAlert error={q.error} onRetry={() => void q.refetch()} />
       ) : (
-        <Paper withBorder className={drag ? 'files-drop active' : 'files-drop'}>
+        <Paper withBorder>
           {q.data.entries.length === 0 ? (
             <Text size="sm" c="dimmed" p="md">
               {canEdit ? texts.files.emptyAdmin : texts.files.empty}
