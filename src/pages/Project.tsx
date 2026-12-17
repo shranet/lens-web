@@ -14,14 +14,16 @@ import { projectKey } from '@/project/common';
 import { LogsTab } from '@/project/LogsTab';
 import { texts } from '@/texts';
 
-const tabs = ['db', 'logs', 'files', 'dev', 'info'] as const;
+// Standart — «Ma'lumot» (proyekt papkasidan, serverga ulanmaydi). Faqat tanlangan tab mount qilinadi (keepMounted
+// false): baza, loglar va dev konteyner sörovlari tab oçilgandagina ketadi.
+const tabs = ['info', 'db', 'logs', 'files', 'dev'] as const;
 type Tab = (typeof tabs)[number];
 
 export default function Project() {
   const { folder = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const raw = params.get('tab');
-  const tab: Tab = (tabs as readonly string[]).includes(raw ?? '') ? (raw as Tab) : 'db';
+  const tab: Tab = (tabs as readonly string[]).includes(raw ?? '') ? (raw as Tab) : 'info';
   const me = useMe();
   const isAdmin = !!me.data?.is_admin;
   const q = useQuery({ queryKey: projectKey(folder), queryFn: () => get<ProjectDetail>(`/projects/${seg(folder)}`) });
@@ -36,8 +38,11 @@ export default function Project() {
       ) : q.isError ? (
         <ErrorAlert error={q.error} onRetry={() => void q.refetch()} />
       ) : (
-        <Tabs value={tab} onChange={(v) => setParams(v && v !== 'db' ? { tab: v } : {}, { replace: true })}>
+        <Tabs value={tab} keepMounted={false} onChange={(v) => setParams(v && v !== 'info' ? { tab: v } : {}, { replace: true })}>
           <Tabs.List mb="md">
+            <Tabs.Tab value="info" leftSection={<IconInfoCircle size={16} />}>
+              {texts.project.tabs.info}
+            </Tabs.Tab>
             <Tabs.Tab value="db" leftSection={<IconDatabase size={16} />}>
               {texts.project.tabs.db}
             </Tabs.Tab>
@@ -50,10 +55,10 @@ export default function Project() {
             <Tabs.Tab value="dev" leftSection={<IconContainer size={16} />}>
               {texts.project.tabs.dev}
             </Tabs.Tab>
-            <Tabs.Tab value="info" leftSection={<IconInfoCircle size={16} />}>
-              {texts.project.tabs.info}
-            </Tabs.Tab>
           </Tabs.List>
+          <Tabs.Panel value="info">
+            <InfoTab project={q.data} isAdmin={isAdmin} />
+          </Tabs.Panel>
           <Tabs.Panel value="db">
             <DbTab project={q.data} isAdmin={isAdmin} />
           </Tabs.Panel>
@@ -61,13 +66,10 @@ export default function Project() {
             <LogsTab project={q.data} isAdmin={isAdmin} />
           </Tabs.Panel>
           <Tabs.Panel value="files">
-            {tab === 'files' && <FilesTab project={q.data} />}
+            <FilesTab project={q.data} />
           </Tabs.Panel>
           <Tabs.Panel value="dev">
             <DevTab project={q.data} />
-          </Tabs.Panel>
-          <Tabs.Panel value="info">
-            <InfoTab project={q.data} isAdmin={isAdmin} />
           </Tabs.Panel>
         </Tabs>
       )}
