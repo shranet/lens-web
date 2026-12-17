@@ -1,5 +1,5 @@
 import { Group, Tabs, Title } from '@mantine/core';
-import { IconContainer, IconDatabase, IconFileText, IconInfoCircle } from '@tabler/icons-react';
+import { IconContainer, IconDatabase, IconFileText, IconFolder, IconInfoCircle } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { get, seg } from '@/lib/api';
@@ -8,12 +8,13 @@ import type { ProjectDetail } from '@/lib/types';
 import { ErrorAlert, PageLoader } from '@/lib/ui';
 import { DbTab } from '@/project/DbTab';
 import { DevTab } from '@/project/DevTab';
+import { FilesTab } from '@/project/FilesTab';
 import { InfoTab } from '@/project/InfoTab';
 import { projectKey } from '@/project/common';
 import { LogsTab } from '@/project/LogsTab';
 import { texts } from '@/texts';
 
-const tabs = ['db', 'logs', 'dev', 'info'] as const;
+const tabs = ['db', 'logs', 'files', 'dev', 'info'] as const;
 type Tab = (typeof tabs)[number];
 
 export default function Project() {
@@ -43,6 +44,9 @@ export default function Project() {
             <Tabs.Tab value="logs" leftSection={<IconFileText size={16} />}>
               {texts.project.tabs.logs}
             </Tabs.Tab>
+            <Tabs.Tab value="files" leftSection={<IconFolder size={16} />}>
+              {texts.project.tabs.files}
+            </Tabs.Tab>
             <Tabs.Tab value="dev" leftSection={<IconContainer size={16} />}>
               {texts.project.tabs.dev}
             </Tabs.Tab>
@@ -55,6 +59,9 @@ export default function Project() {
           </Tabs.Panel>
           <Tabs.Panel value="logs">
             <LogsTab project={q.data} isAdmin={isAdmin} />
+          </Tabs.Panel>
+          <Tabs.Panel value="files">
+            {tab === 'files' && <FilesTab project={q.data} />}
           </Tabs.Panel>
           <Tabs.Panel value="dev">
             <DevTab project={q.data} />

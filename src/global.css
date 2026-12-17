@@ -186,3 +186,13 @@
   color: var(--code-section);
   font-weight: 600;
 }
+
+/* Fayllar: sudrab taşlaş joyi. */
+.files-drop {
+  transition: outline-color 120ms;
+  outline: 2px dashed transparent;
+  outline-offset: -2px;
+}
+.files-drop.active {
+  outline-color: var(--mantine-color-blue-5);
+}

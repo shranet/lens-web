@@ -36,6 +36,15 @@ export default function AdminStatusPage() {
               {q.data.agent_error}
             </Alert>
           )}
+          {q.data.files_ok ? (
+            <Alert color="green" icon={<IconCheck size={18} />} title={texts.admin.filesLink}>
+              {texts.admin.filesOk}
+            </Alert>
+          ) : (
+            <Alert color="red" icon={<IconAlertTriangle size={18} />} title={texts.admin.filesLink}>
+              {q.data.files_error}
+            </Alert>
+          )}
           {q.data.checks.length > 0 && (
             <Table>
               <Table.Tbody>

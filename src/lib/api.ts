@@ -25,15 +25,10 @@ export function errorMessage(err: unknown): string {
   return texts.errors.page;
 }
 
-export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(path: string, init: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
-      method,
-      credentials: 'same-origin',
-      headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    res = await fetch(`/api${path}`, { credentials: 'same-origin', ...init });
   } catch {
     throw new ApiError(0, 'network', texts.errors.network);
   }
@@ -53,6 +48,23 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     throw new ApiError(res.status, code, message);
   }
   return data as T;
+}
+
+export function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+  return request<T>(path, {
+    method,
+    headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+/** Fayl bölagi: application/octet-stream va X-Slens-Upload (boşqa sayt CORS siz yubora olmaydigan belgi). */
+export function postBlob<T>(path: string, body: Blob): Promise<T> {
+  return request<T>(path, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/octet-stream', 'X-Slens-Upload': '1' },
+    body,
+  });
 }
 
 export const get = <T>(path: string) => api<T>('GET', path);

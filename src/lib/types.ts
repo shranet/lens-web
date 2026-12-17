@@ -174,6 +174,8 @@ export interface ScriptsStatus {
 export interface AdminStatus {
   agent_ok: boolean;
   agent_error: string;
+  files_ok: boolean;
+  files_error: string;
   checks: HealthCheck[];
   scripts: ScriptsStatus | null;
 }
@@ -211,4 +213,17 @@ export interface AuditItem {
   action: string;
   ok: boolean;
   detail: unknown;
+}
+
+export interface FileEntry {
+  name: string;
+  dir: boolean;
+  size: number;
+  mtime: string;
+}
+
+export interface FilesList {
+  entries: FileEntry[];
+  usage: { bytes: number; files: number; max_file: number; max_project: number };
+  can_edit: boolean;
 }
