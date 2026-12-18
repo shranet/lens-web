@@ -54,6 +54,8 @@ export const router = createBrowserRouter([
           { path: 'admin/servers', lazy: page(() => import('./pages/admin/Servers')) },
           { path: 'admin/projects', lazy: page(() => import('./pages/admin/Projects')) },
           { path: 'admin/dev', lazy: page(() => import('./pages/admin/Dev')) },
+          { path: 'admin/python', lazy: page(() => import('./pages/admin/Python')) },
+          { path: 'admin/python/:id', lazy: page(() => import('./pages/admin/PythonJob')) },
           { path: 'admin/audit', lazy: page(() => import('./pages/admin/Audit')) },
           { path: '*', Component: () => <ErrorAlert error={new Error('404')} /> },
         ],

@@ -227,3 +227,62 @@ export interface FilesList {
   usage: { bytes: number; files: number; max_file: number; max_project: number };
   can_edit: boolean;
 }
+
+// --- python_run işlari (admin) ---
+
+export interface PythonMode {
+  name: string;
+  timeout_s: number;
+  memory: string;
+  cpus: string;
+  max_queries: number;
+  max_total_mb: number;
+  statement_s: number;
+  needs_grant: boolean;
+}
+
+export interface PythonModes {
+  modes: PythonMode[];
+  grant_hours: number[];
+}
+
+export interface PythonGrant {
+  id: number;
+  folder: string;
+  mode: string;
+  created_at: string;
+  expires_at: string;
+  granted_by: string;
+}
+
+export type PythonStatus = 'running' | 'ok' | 'error' | 'timeout' | 'oom' | 'killed' | 'lost';
+
+export interface PythonJob {
+  id: number;
+  folder: string;
+  user_login: string;
+  mode: string;
+  status: PythonStatus;
+  exit_code: number | null;
+  queries: number;
+  rows: number;
+  duration_ms: number | null;
+  stopped_by: string;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export interface PythonJobDetail extends PythonJob {
+  code: string;
+  has_log: boolean;
+}
+
+export type PythonStream = 'stdout' | 'stderr';
+
+export interface PythonLogChunk {
+  data: string;
+  next: number;
+  size: number;
+  running: boolean;
+  truncated: boolean;
+}
