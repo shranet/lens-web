@@ -23,7 +23,9 @@ import {
   IconFile,
   IconFolder,
   IconFolderPlus,
+  IconLink,
   IconPencil,
+  IconShare,
   IconTrash,
   IconUpload,
 } from '@tabler/icons-react';
@@ -36,6 +38,7 @@ import { notifyError, notifyOk } from '@/lib/session';
 import type { FileEntry, FilesList, ProjectDetail } from '@/lib/types';
 import { confirmAction, ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
+import { ShareForm, SharesList } from './FileShare';
 
 const filesKey = (folder: string, dir: string) => ['files', folder, dir] as const;
 
@@ -154,6 +157,9 @@ export function FilesTab({ project }: { project: ProjectDetail }) {
     askName(texts.files.rename, e.name, (name) =>
       op.mutate({ action: 'rename', body: { from: joinPath(dir, e.name), to: joinPath(dir, name) } }),
     );
+  const share = (e: FileEntry) =>
+    modals.open({ title: texts.share.title(e.name), size: 'lg', children: <ShareForm folder={folder} path={joinPath(dir, e.name)} /> });
+  const shares = () => modals.open({ title: texts.share.listTitle, size: 'xl', children: <SharesList folder={folder} /> });
   const remove = (e: FileEntry) =>
     confirmAction({
       title: texts.files.deleteTitle,
@@ -184,6 +190,9 @@ export function FilesTab({ project }: { project: ProjectDetail }) {
         </Breadcrumbs>
         {canEdit && (
           <Group gap="xs">
+            <Button size="xs" variant="subtle" leftSection={<IconLink size={16} />} onClick={shares}>
+              {texts.share.list}
+            </Button>
             <Button size="xs" variant="light" leftSection={<IconFolderPlus size={16} />} onClick={mkdir} disabled={!!upload}>
               {texts.files.newFolder}
             </Button>
@@ -245,7 +254,7 @@ export function FilesTab({ project }: { project: ProjectDetail }) {
                     </Table.Tr>
                   )}
                   {q.data.entries.map((e) => (
-                    <Row key={e.name} folder={folder} dir={dir} entry={e} canEdit={canEdit} onOpen={go} onRename={rename} onDelete={remove} />
+                    <Row key={e.name} folder={folder} dir={dir} entry={e} canEdit={canEdit} onOpen={go} onRename={rename} onShare={share} onDelete={remove} />
                   ))}
                 </Table.Tbody>
               </Table>
@@ -272,6 +281,7 @@ function Row(props: {
   canEdit: boolean;
   onOpen: (path: string) => void;
   onRename: (e: FileEntry) => void;
+  onShare: (e: FileEntry) => void;
   onDelete: (e: FileEntry) => void;
 }) {
   const { folder, dir, entry: e, canEdit } = props;
@@ -329,6 +339,11 @@ function Row(props: {
                 <Menu.Item leftSection={<IconPencil size={14} />} onClick={() => props.onRename(e)}>
                   {texts.files.rename}
                 </Menu.Item>
+                {!e.dir && (
+                  <Menu.Item leftSection={<IconShare size={14} />} onClick={() => props.onShare(e)}>
+                    {texts.share.action}
+                  </Menu.Item>
+                )}
                 <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={() => props.onDelete(e)}>
                   {texts.common.del}
                 </Menu.Item>

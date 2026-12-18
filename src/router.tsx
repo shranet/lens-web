@@ -36,6 +36,13 @@ export const router = createBrowserRouter([
     HydrateFallback: PageLoader,
   },
   {
+    // Ulaşilgan fayl: login va menyusiz (havola egasi slens ga kirmagan bölişi mumkin).
+    path: '/s/:token',
+    lazy: page(() => import('./pages/Share')),
+    errorElement: <RouteError />,
+    HydrateFallback: PageLoader,
+  },
+  {
     path: '/',
     element: <Shell />,
     HydrateFallback: PageLoader,

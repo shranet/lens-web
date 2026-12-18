@@ -286,3 +286,27 @@ export interface PythonLogChunk {
   running: boolean;
   truncated: boolean;
 }
+
+// --- fayl ulaşiş ---
+
+export interface FileShareCreated {
+  id: number;
+  url: string;
+  expires_at: string;
+}
+
+export interface FileShare {
+  id: number;
+  path: string;
+  created_at: string;
+  expires_at: string;
+  downloads: number;
+  last_download_at: string | null;
+  created_by: string;
+}
+
+export interface SharedFileInfo {
+  name: string;
+  size: number;
+  expires_at: string;
+}
