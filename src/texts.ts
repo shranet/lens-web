@@ -1,7 +1,7 @@
 // Hamma UI matnlari — bitta joyda. Özbek lotin, yangi alifbo (OʻRQ-1184: oʻ→ö, gʻ→ğ, sh→ş, ch→ç; tutuq belgisi ʼ U+02BC).
 
 export const texts = {
-  app: 'lens',
+  app: 'slens',
   common: {
     loading: 'Yuklanmoqda',
     save: 'Saqlaş',
@@ -265,7 +265,7 @@ export const texts = {
   },
   oauth: {
     title: 'Ulanişga ruxsat',
-    asks: (client: string) => `«${client}» lens ga sizning nomingizdan ulanmoqçi.`,
+    asks: (client: string) => `«${client}» slens ga sizning nomingizdan ulanmoqçi.`,
     user: 'Foydalanuvçi',
     grants: 'Beriladigan huquq',
     grantText: "slens MCP: sizga biriktirilgan proyektlarda DB öqiş va loglar, sizning nomingizdan",
