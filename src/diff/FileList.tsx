@@ -1,12 +1,8 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { IconChevronRight } from '@tabler/icons-react';
 import { get, seg } from '@/lib/api';
 import type { GitCommit, GitCommitFiles, GitFile, GitRepo } from '@/lib/types';
-import { fmtTime } from '@/lib/logic';
-import { ErrorAlert, PageLoader } from '@/lib/ui';
+import { ago, fmtTime } from '@/lib/logic';
 import { texts } from '@/texts';
-
-const DAY = 86400;
 
 /** Tanlangan fayl: qaysi repo, qaysi commit (böş — commit qilinmagan özgariş) va fayl. */
 export interface Selection {
@@ -14,7 +10,6 @@ export interface Selection {
   commit: string;
   file: GitFile;
 }
-type Open = (s: Selection) => void;
 
 export const commitFilesQuery = (folder: string, repo: string, commit: string) => ({
   queryKey: ['git', folder, repo, commit],
@@ -23,8 +18,8 @@ export const commitFilesQuery = (folder: string, repo: string, commit: string) =
   staleTime: Infinity,
 });
 
-function Files({ files, truncated, onOpen }: { files: GitFile[]; truncated?: boolean; onOpen: (f: GitFile) => void }) {
-  if (!files.length) return <div className="dl-empty">{texts.diff.noFiles}</div>;
+function Files({ files, truncated, empty, onOpen }: { files: GitFile[]; truncated?: boolean; empty: string; onOpen: (f: GitFile) => void }) {
+  if (!files.length) return <div className="dl-empty">{empty}</div>;
   return (
     <>
       {files.map((f) => {
@@ -54,77 +49,92 @@ function Files({ files, truncated, onOpen }: { files: GitFile[]; truncated?: boo
   );
 }
 
-function CommitItem({ folder, repo, commit, onOpen }: { folder: string; repo: string; commit: GitCommit; onOpen: Open }) {
-  const [open, setOpen] = useState(false);
-  const q = useQuery({ ...commitFilesQuery(folder, repo, commit.sha), enabled: open });
+const commitMeta = (c: GitCommit) => `${c.author} · ${fmtTime(new Date(c.time * 1000).toISOString())} · ${ago(c.time)}`;
+
+/** Repo tanlaş: commit qilinmagan özgarişi bori birinçi, keyin oxirgi commiti yangisi. */
+export function RepoList({ repos, onOpen }: { repos: GitRepo[]; onOpen: (repo: string) => void }) {
+  if (!repos.length) return <div className="dl-empty">{texts.diff.noRepos}</div>;
+  const last = (r: GitRepo) => r.commits[0]?.time ?? 0;
+  const sorted = [...repos].sort((a, b) => Number(!!b.files.length) - Number(!!a.files.length) || last(b) - last(a));
   return (
-    <div>
-      <button type="button" className="dl-commit" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="dl-arrow">{open ? '▾' : '▸'}</span>
-        <span className="dl-path">
-          <span className="dl-name">{commit.subject}</span>
-          <span className="dl-dir">
-            {commit.sha.slice(0, 8)} · {commit.author} · {fmtTime(new Date(commit.time * 1000).toISOString())}
+    <div className="dl">
+      {sorted.map((r) => (
+        <button key={r.name} type="button" className="dl-repo" onClick={() => onOpen(r.name)}>
+          <span className="dl-path">
+            <span className="dl-name">
+              <b>{r.name}</b> <span className="dl-dir">{r.branch || texts.diff.detached}</span>
+            </span>
+            {r.commits[0] ? (
+              <>
+                <span>{r.commits[0].subject}</span>
+                <span className="dl-dir">{commitMeta(r.commits[0])}</span>
+              </>
+            ) : (
+              <span className="dl-dir">{r.error ?? texts.diff.noCommits}</span>
+            )}
+            {r.files.length > 0 && <span className="dl-changed">{texts.diff.changedFiles(r.files.length)}</span>}
           </span>
-        </span>
-      </button>
-      {open && (
-        <div className="dl-nested">
-          {q.isPending ? (
-            <PageLoader />
-          ) : q.isError ? (
-            <ErrorAlert error={q.error} onRetry={() => void q.refetch()} />
-          ) : (
-            <Files files={q.data.files} truncated={q.data.truncated} onOpen={(file) => onOpen({ repo, commit: commit.sha, file })} />
-          )}
-        </div>
-      )}
+          <IconChevronRight className="dl-arrow" />
+        </button>
+      ))}
     </div>
   );
 }
 
-function Repo({ folder, repo, onOpen }: { folder: string; repo: GitRepo; onOpen: Open }) {
-  // Yaqinda iş qilingan, lekin commit qilinmagan özgarişi yöq repo — commitlari darhol oçiq.
-  const recent = repo.commits[0];
-  const [commits, setCommits] = useState(!repo.files.length && !!recent && Date.now() / 1000 - recent.time < DAY);
+/** Bitta repo: hozirgi (commit qilinmagan) fayllar yoki commitlar. */
+export function RepoScreen({
+  repo,
+  commits,
+  onTab,
+  onFile,
+  onCommit,
+}: {
+  repo: GitRepo;
+  commits: boolean;
+  onTab: (commits: boolean) => void;
+  onFile: (f: GitFile) => void;
+  onCommit: (sha: string) => void;
+}) {
+  if (repo.error) return <div className="dl-error">{repo.error}</div>;
   return (
-    <section className="dl-repo">
-      <h2>
-        {repo.name} <span className="dl-dir">{repo.branch || texts.diff.detached}</span>
-      </h2>
-      {repo.error ? (
-        <div className="dl-error">{repo.error}</div>
-      ) : (
-        <>
-          {repo.files.length ? (
-            <>
-              <div className="dl-group">
-                {texts.diff.working} · {texts.diff.files(repo.files.length)}
-              </div>
-              <Files files={repo.files} truncated={repo.truncated} onOpen={(file) => onOpen({ repo: repo.name, commit: '', file })} />
-            </>
-          ) : (
-            <div className="dl-empty">{texts.diff.clean}</div>
-          )}
-          {repo.commits.length > 0 && (
-            <button type="button" className="dl-group" aria-expanded={commits} onClick={() => setCommits(!commits)}>
-              {commits ? '▾' : '▸'} {texts.diff.commits} · {repo.commits.length}
-            </button>
-          )}
-          {commits && repo.commits.map((c) => <CommitItem key={c.sha} folder={folder} repo={repo.name} commit={c} onOpen={onOpen} />)}
-        </>
-      )}
-    </section>
+    <div className="dl">
+      <div className="dl-tabs">
+        <button type="button" aria-pressed={!commits} onClick={() => onTab(false)}>
+          {texts.diff.changed} · {repo.files.length}
+        </button>
+        <button type="button" aria-pressed={commits} onClick={() => onTab(true)}>
+          {texts.diff.commits}
+        </button>
+      </div>
+      {!commits && <Files files={repo.files} truncated={repo.truncated} empty={texts.diff.clean} onOpen={onFile} />}
+      {commits && !repo.commits.length && <div className="dl-empty">{texts.diff.noCommits}</div>}
+      {commits &&
+        repo.commits.map((c) => (
+          <button key={c.sha} type="button" className="dl-commit" onClick={() => onCommit(c.sha)}>
+            <span className="dl-path">
+              <span>{c.subject}</span>
+              <span className="dl-dir">{commitMeta(c)}</span>
+            </span>
+            <IconChevronRight className="dl-arrow" />
+          </button>
+        ))}
+    </div>
   );
 }
 
-export function FileList({ folder, repos, onOpen }: { folder: string; repos: GitRepo[]; onOpen: Open }) {
-  if (!repos.length) return <div className="dl-empty">{texts.diff.noRepos}</div>;
+/** Bitta commit: sarlavhasi va undagi fayllar. */
+export function CommitScreen({ commit, files, onFile }: { commit?: GitCommit; files: GitCommitFiles; onFile: (f: GitFile) => void }) {
   return (
     <div className="dl">
-      {repos.map((r) => (
-        <Repo key={r.name} folder={folder} repo={r} onOpen={onOpen} />
-      ))}
+      {commit && (
+        <div className="dl-head">
+          <div>{commit.subject}</div>
+          <div className="dl-dir">
+            {commitMeta(commit)} · {texts.diff.files(files.files.length)}
+          </div>
+        </div>
+      )}
+      <Files files={files.files} truncated={files.truncated} empty={texts.diff.noFiles} onOpen={onFile} />
     </div>
   );
 }

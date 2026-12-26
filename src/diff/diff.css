@@ -82,11 +82,6 @@ html.diff-page body {
   padding-bottom: 40px;
   font-size: 14px;
 }
-.dl-repo h2 {
-  margin: 0;
-  padding: 18px 12px 6px;
-  font-size: 15px;
-}
 .dl-dir {
   color: #6f737a;
   font-size: 12px;
@@ -103,21 +98,22 @@ html.diff-page body {
   text-align: left;
   cursor: pointer;
 }
-.dl .dl-group {
-  padding: 8px 12px;
-  color: #9da0a8;
-  font-size: 12px;
-}
 .dl .dl-file,
 .dl .dl-commit {
   min-height: 46px;
   padding: 5px 12px;
 }
-.dl-status,
-.dl-arrow {
+.dl-status {
   flex: none;
   width: 24px;
   font-size: 12px;
+}
+.dl-arrow {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  color: #6f737a;
 }
 .dl-path {
   flex: 1;
@@ -132,10 +128,6 @@ html.diff-page body {
   flex: none;
   padding-left: 10px;
   font-size: 12px;
-}
-.dl-nested {
-  margin-left: 14px;
-  border-left: 1px solid #323438;
 }
 .dl-empty,
 .dl-error {
@@ -154,4 +146,36 @@ html.diff-page body {
 }
 .dl-D {
   color: #6f737a;
+}
+.dl .dl-repo {
+  padding: 14px 12px;
+  border-bottom: 1px solid #323438;
+}
+.dl-repo b {
+  font-size: 16px;
+}
+.dl .dl-commit {
+  padding: 9px 12px;
+  border-bottom: 1px solid #26282c;
+}
+.dl-changed {
+  color: #70aeff;
+  font-size: 12px;
+}
+.dl-head {
+  padding: 14px 12px;
+  border-bottom: 1px solid #323438;
+}
+.dl-tabs {
+  display: flex;
+  border-bottom: 1px solid #323438;
+}
+.dl .dl-tabs button {
+  justify-content: center;
+  min-height: 46px;
+  color: #9da0a8;
+}
+.dl .dl-tabs button[aria-pressed='true'] {
+  color: #bcbec4;
+  box-shadow: inset 0 -2px #70aeff;
 }

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { IconArrowLeft, IconRefresh } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { commitFilesQuery, FileList, type Selection } from '@/diff/FileList';
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { commitFilesQuery, CommitScreen, RepoList, RepoScreen } from '@/diff/FileList';
 import { FileScreen } from '@/diff/FileScreen';
 import '@/diff/diff.css';
 import { get, seg } from '@/lib/api';
@@ -11,8 +11,10 @@ import type { GitFile, GitRepo } from '@/lib/types';
 import { ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
 
-// Git diff (faqat öqiş): dev konteyner va VS Code siz. Avval fayllar röyxati, fayl bosilsa — yonma-yon diff.
-// Tanlangan fayl URL da (?repo&commit&path): telefonning «orqaga» tugmasi röyxatga qaytaradi.
+// Git diff (faqat öqiş): dev konteyner va VS Code siz. Repolar → özgargan fayllar yoki commitlar → (commit fayllari) →
+// yonma-yon diff. Tanlov URL da (?repo&tab&commit&path): telefonning «orqaga» tugmasi bir qadam qaytaradi.
+
+const COMMITS = 'commits';
 
 export default function Diff() {
   const { folder = '' } = useParams();
@@ -28,12 +30,13 @@ function DiffPage({ folder }: { folder: string }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const repo = params.get('repo') ?? '';
-  const commit = params.get('commit') ?? '';
+  const repoName = params.get('repo') ?? '';
+  const commits = params.get('tab') === COMMITS;
+  const sha = params.get('commit') ?? '';
   const path = params.get('path') ?? '';
 
   const q = useQuery({ queryKey: ['git', folder], queryFn: () => get<{ repos: GitRepo[] }>(`/projects/${seg(folder)}/git`) });
-  const commitFiles = useQuery({ ...commitFilesQuery(folder, repo, commit), enabled: !!(path && commit) });
+  const commitFiles = useQuery({ ...commitFilesQuery(folder, repoName, sha), enabled: !!sha });
 
   useEffect(() => {
     const before = document.title;
@@ -45,62 +48,85 @@ function DiffPage({ folder }: { folder: string }) {
     };
   }, [folder]);
 
-  // Röyxat fayl oçiq payt yaşirinadi (oçilgan commitlar saqlanadi), qaytişda aylantirilgan joyi tiklanadi.
-  const listTop = useRef(0);
+  // Orqaga qaytganda ekran aylantirilgan joyidan oçiladi, oldinga ötganda — boşidan.
+  const tops = useRef(new Map<string, number>());
   useLayoutEffect(() => {
-    window.scrollTo(0, path ? 0 : listTop.current);
-  }, [path, repo, commit]);
+    window.scrollTo(0, tops.current.get(location.search) ?? 0);
+  }, [location.search]);
 
-  const url = (s: Selection) => `?${new URLSearchParams({ repo: s.repo, commit: s.commit, path: s.file.path }).toString()}`;
-  const open = (s: Selection) => {
-    listTop.current = window.scrollY;
-    void navigate(url(s), { state: { fromList: true } });
+  const url = (p: Record<string, string>) => `?${new URLSearchParams(p).toString()}`;
+  const here = { repo: repoName, ...(commits && { tab: COMMITS }), ...(sha && { commit: sha }) };
+  const open = (p: Record<string, string>) => {
+    tops.current.set(location.search, window.scrollY);
+    tops.current.delete(url(p));
+    void navigate(url(p), { state: { inside: true } });
   };
-  const fromList = !!(location.state as { fromList?: boolean } | null)?.fromList;
-  const back = () => void (fromList ? navigate(-1) : navigate('.', { replace: true }));
+  const replace = (p: Record<string, string>) => void navigate(url(p), { replace: true, state: location.state });
 
-  const source = commit ? commitFiles : q;
-  const files: GitFile[] = (commit ? commitFiles.data?.files : q.data?.repos.find((r) => r.name === repo)?.files) ?? [];
+  // Havola bilan töğri oçilgan ekranda tarix yöq — URL böyiça bir daraja yuqoriga.
+  const back = () => {
+    if ((location.state as { inside?: boolean } | null)?.inside) void navigate(-1);
+    else if (path) void navigate(url(here), { replace: true });
+    else if (sha) void navigate(url({ repo: repoName, tab: COMMITS }), { replace: true });
+    else if (repoName) void navigate('.', { replace: true });
+    else void navigate(`/p/${seg(folder)}`);
+  };
+
+  const source = sha ? commitFiles : q;
+  const repo = q.data?.repos.find((r) => r.name === repoName);
+  const commit = repo?.commits.find((c) => c.sha === sha);
+  const files: GitFile[] = (sha ? commitFiles.data?.files : repo?.files) ?? [];
   const file = files.find((f) => f.path === path);
+
+  if (file) {
+    return (
+      <FileScreen
+        key={`${repoName} ${sha} ${path}`}
+        folder={folder}
+        selection={{ repo: repoName, commit: sha, file }}
+        files={files}
+        onBack={back}
+        onSelect={(f) => replace({ ...here, path: f.path })}
+      />
+    );
+  }
+
+  const openFile = (f: GitFile) => open({ ...here, path: f.path });
+  let body;
+  if (source.isPending) body = <PageLoader />;
+  else if (source.isError) body = <ErrorAlert error={source.error} onRetry={() => void source.refetch()} />;
+  // Fayl özgariş röyxatidan çiqqan (masalan, commit qilingan) yoki repo öçirilgan
+  else if (path) body = <Navigate to={url(here)} replace />;
+  else if (sha) body = commitFiles.data && <CommitScreen commit={commit} files={commitFiles.data} onFile={openFile} />;
+  else if (!repoName) body = <RepoList repos={q.data?.repos ?? []} onOpen={(name) => open({ repo: name })} />;
+  else if (!repo) body = <Navigate to="." replace />;
+  else {
+    body = (
+      <RepoScreen
+        repo={repo}
+        commits={commits}
+        onTab={(tab) => replace(tab ? { repo: repoName, tab: COMMITS } : { repo: repoName })}
+        onFile={openFile}
+        onCommit={(c) => open({ ...here, commit: c })}
+      />
+    );
+  }
 
   return (
     <>
-      {path &&
-        (file ? (
-          <FileScreen
-            key={`${repo} ${commit} ${path}`}
-            folder={folder}
-            selection={{ repo, commit, file }}
-            files={files}
-            onBack={back}
-            onSelect={(f) => void navigate(url({ repo, commit, file: f }), { replace: true, state: location.state })}
-          />
-        ) : source.isPending ? (
-          <PageLoader />
-        ) : source.isError ? (
-          <ErrorAlert error={source.error} onRetry={() => void source.refetch()} />
-        ) : (
-          // Fayl özgariş röyxatidan çiqqan (masalan, commit qilingan)
-          <Navigate to="." replace />
-        ))}
-      <div hidden={!!path}>
-        <header className="dv-bar">
-          <Link to={`/p/${seg(folder)}`} aria-label={texts.diff.back} title={texts.diff.back}>
-            <IconArrowLeft />
-          </Link>
-          <span className="dv-title">{texts.diff.title(folder)}</span>
-          <button type="button" disabled={q.isFetching} onClick={() => void q.refetch()} aria-label={texts.diff.refresh} title={texts.diff.refresh}>
-            <IconRefresh />
-          </button>
-        </header>
-        {q.isPending ? (
-          <PageLoader />
-        ) : q.isError ? (
-          <ErrorAlert error={q.error} onRetry={() => void q.refetch()} />
-        ) : (
-          <FileList folder={folder} repos={q.data.repos} onOpen={open} />
-        )}
-      </div>
+      <header className="dv-bar">
+        <button type="button" onClick={back} aria-label={texts.diff.back} title={texts.diff.back}>
+          <IconArrowLeft />
+        </button>
+        <span className="dv-title">
+          <span>{repoName || texts.diff.title(folder)}</span>
+          {repoName && <span className="dl-dir">{sha ? sha.slice(0, 8) : repo?.branch}</span>}
+        </span>
+        <button type="button" disabled={q.isFetching} onClick={() => void q.refetch()} aria-label={texts.diff.refresh} title={texts.diff.refresh}>
+          <IconRefresh />
+        </button>
+      </header>
+      {body}
     </>
   );
 }

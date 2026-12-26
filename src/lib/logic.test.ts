@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { highlightLines } from './highlight';
 import {
+  ago,
   parseLineHash,
   scriptTab,
   splitHighlighted,
@@ -269,5 +270,18 @@ describe('OAuth rozilik', () => {
     expect(isAllowedRedirect('http://user@localhost/cb')).toBe(false);
     expect(isAllowedRedirect('javascript:alert(1)')).toBe(false);
     expect(isAllowedRedirect('/relative')).toBe(false);
+  });
+});
+
+describe('ago', () => {
+  it('eng katta birlikda, pastga yaxlitlab', () => {
+    const now = 1_800_000_000;
+    expect(ago(now - 59, now)).toBe('hozirgina');
+    expect(ago(now + 100, now)).toBe('hozirgina');
+    expect(ago(now - 60, now)).toBe('1 daqiqa oldin');
+    expect(ago(now - 3 * 3600 - 5, now)).toBe('3 soat oldin');
+    expect(ago(now - 29 * 86400, now)).toBe('29 kun oldin');
+    expect(ago(now - 70 * 86400, now)).toBe('2 oy oldin');
+    expect(ago(now - 800 * 86400, now)).toBe('2 yil oldin');
   });
 });

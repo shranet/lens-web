@@ -313,3 +313,18 @@ export function lineDiff(oldText: string, newText: string): DiffLine[] {
   }
   return out;
 }
+
+const AGO: [seconds: number, unit: string][] = [
+  [365 * 86400, 'yil'],
+  [30 * 86400, 'oy'],
+  [86400, 'kun'],
+  [3600, 'soat'],
+  [60, 'daqiqa'],
+];
+
+/** «3 soat oldin» — unix vaqtdan (soniya) hozirgaça ötgan vaqt, eng katta birlikda. */
+export function ago(time: number, now = Date.now() / 1000): string {
+  const passed = now - time;
+  const unit = AGO.find(([seconds]) => passed >= seconds);
+  return unit ? `${Math.floor(passed / unit[0])} ${unit[1]} oldin` : 'hozirgina';
+}
