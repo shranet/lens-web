@@ -335,6 +335,9 @@ export interface GitRepo {
   files: GitFile[];
   commits: GitCommit[];
   truncated?: boolean;
+  /** origin da yöq commitlar soni. */
+  unpushed: number;
+  can_push: boolean;
   error?: string;
 }
 

@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IconArrowLeft, IconRefresh } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { emptyDraft, type Draft } from '@/diff/CommitBar';
 import { commitFilesQuery, CommitScreen, RepoList, RepoScreen } from '@/diff/FileList';
 import { FileScreen } from '@/diff/FileScreen';
 import '@/diff/diff.css';
@@ -11,7 +12,7 @@ import type { GitFile, GitRepo } from '@/lib/types';
 import { ErrorAlert, PageLoader } from '@/lib/ui';
 import { texts } from '@/texts';
 
-// Git diff (faqat öqiş): dev konteyner va VS Code siz. Repolar → özgargan fayllar yoki commitlar → (commit fayllari) →
+// Git diff, commit va push: dev konteyner va VS Code siz. Repolar → özgargan fayllar yoki commitlar → (commit fayllari) →
 // yonma-yon diff. Tanlov URL da (?repo&tab&commit&path): telefonning «orqaga» tugmasi bir qadam qaytaradi.
 
 const COMMITS = 'commits';
@@ -34,6 +35,8 @@ function DiffPage({ folder }: { folder: string }) {
   const commits = params.get('tab') === COMMITS;
   const sha = params.get('commit') ?? '';
   const path = params.get('path') ?? '';
+
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
 
   const q = useQuery({ queryKey: ['git', folder], queryFn: () => get<{ repos: GitRepo[] }>(`/projects/${seg(folder)}/git`) });
   const commitFiles = useQuery({ ...commitFilesQuery(folder, repoName, sha), enabled: !!sha });
@@ -103,8 +106,12 @@ function DiffPage({ folder }: { folder: string }) {
   else {
     body = (
       <RepoScreen
+        key={repo.name}
+        folder={folder}
         repo={repo}
         commits={commits}
+        draft={drafts[repo.name] ?? emptyDraft}
+        onDraft={(d) => setDrafts((all) => ({ ...all, [repo.name]: d }))}
         onTab={(tab) => replace(tab ? { repo: repoName, tab: COMMITS } : { repo: repoName })}
         onFile={openFile}
         onCommit={(c) => open({ ...here, commit: c })}
