@@ -43,6 +43,13 @@ export const router = createBrowserRouter([
     HydrateFallback: PageLoader,
   },
   {
+    // Git diff: menyusiz, butun ekran (telefonda keng sahifa, pinch-zoom bilan).
+    path: '/p/:folder/diff',
+    lazy: page(() => import('./pages/Diff')),
+    errorElement: <RouteError />,
+    HydrateFallback: PageLoader,
+  },
+  {
     path: '/',
     element: <Shell />,
     HydrateFallback: PageLoader,

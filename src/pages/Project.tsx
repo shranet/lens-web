@@ -1,7 +1,7 @@
-import { Group, Tabs, Title } from '@mantine/core';
-import { IconContainer, IconDatabase, IconFileText, IconFolder, IconInfoCircle } from '@tabler/icons-react';
+import { Button, Group, Tabs, Title } from '@mantine/core';
+import { IconContainer, IconDatabase, IconFileText, IconFolder, IconGitCompare, IconInfoCircle } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { get, seg } from '@/lib/api';
 import { useMe } from '@/lib/session';
 import type { ProjectDetail } from '@/lib/types';
@@ -30,8 +30,11 @@ export default function Project() {
 
   return (
     <>
-      <Group mb="sm">
+      <Group mb="sm" justify="space-between">
         <Title order={3}>{folder}</Title>
+        <Button component={Link} to={`/p/${seg(folder)}/diff`} size="xs" variant="light" leftSection={<IconGitCompare size={16} />}>
+          {texts.diff.open}
+        </Button>
       </Group>
       {q.isPending ? (
         <PageLoader />

@@ -310,3 +310,41 @@ export interface SharedFileInfo {
   size: number;
   expires_at: string;
 }
+
+export interface GitFile {
+  path: string;
+  old_path?: string;
+  status: 'A' | 'M' | 'D' | 'R';
+  add: number;
+  del: number;
+  binary?: boolean;
+  hidden?: boolean;
+}
+
+export interface GitCommit {
+  sha: string;
+  author: string;
+  time: number;
+  subject: string;
+}
+
+export interface GitRepo {
+  name: string;
+  branch: string;
+  head: string;
+  files: GitFile[];
+  commits: GitCommit[];
+  truncated?: boolean;
+  error?: string;
+}
+
+export interface GitCommitFiles {
+  files: GitFile[];
+  truncated?: boolean;
+}
+
+export interface GitFileContent extends GitFile {
+  old: string;
+  new: string;
+  too_large?: boolean;
+}

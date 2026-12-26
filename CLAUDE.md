@@ -8,7 +8,9 @@ React panel: prod baza (faqat öqiş), prod loglar, dev konteynerlar. API kontra
   bilan bir xil). i18n yöq: hamma matn `src/texts.ts` da, özbek lotin, yangi alifbo (ö ğ ş ç).
 - MCP OAuth rozilik sahifasi — SPA `/authorize` (`pages/Authorize.tsx`); OAuth API (`/oauth/*`) — backend.
 - Tuzilma: `src/lib` (API mijoz, sessiya, sof mantiq + testlar), `src/pages` (har biri lazy bölak), `src/project`
-  (proyekt sahifasi tablari), `src/router.tsx`, `src/Shell.tsx`.
+  (proyekt sahifasi tablari), `src/diff` (git diff körinişi: çizişi — `@pierre/diffs` + Shiki, faqat fayl oçilganda
+  yuklanadi; mavzu, grammatika va ranglar slens IDE bilan bir xil — manba `../lens-backend/internal/devspec/ide`),
+  `src/router.tsx`, `src/Shell.tsx`.
 - Eski WebView: `@vitejs/plugin-legacy` (browserslist: Chrome/Android 61+, iOS 12+), build oxirida
   `es-check checkBrowser`; `index.html` da inline yuklagiç va ES5 işga tuşiş tekşiruvi (`window.__slensMounted`).
 - Hamma npm — konteynerda (`node:24.22.1-trixie-slim`, `devcache-npm`, node_modules anonim volume da).
@@ -20,5 +22,5 @@ React panel: prod baza (faqat öqiş), prod loglar, dev konteynerlar. API kontra
 `scripts/check.sh` (typecheck + eslint + vitest + build + es-check). USB modemda: `OFFLINE=1 scripts/check.sh`.
 
 Davomiyligi (oxirgi):
-- `check.sh`: ~23 s (load 1, 2026-12-11)
+- `check.sh`: ~31 s (load 2, 2026-12-26; `dist` konteyner volume ida — papkaga yozilsa ~4 daqiqa)
 - `docker build`: ~37 s (keş issiq, load 1)

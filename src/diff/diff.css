@@ -1,0 +1,157 @@
+/* Git diff: körinişi slens IDE dagi bilan bir xil («JetBrains Islands Dark», JetBrains Mono 13px / 1.7 / 0.2px).
+   Ranglar manbasi — lens-backend internal/devspec/ide (theme-islands.json, theme-dark.json, diff-colors.js). */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/JetBrainsMono-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: italic; font-weight: 400; font-display: swap; src: url('./fonts/JetBrainsMono-Italic.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('./fonts/JetBrainsMono-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: italic; font-weight: 700; font-display: swap; src: url('./fonts/JetBrainsMono-BoldItalic.woff2') format('woff2'); }
+
+html.diff-page,
+html.diff-page body {
+  background: #191a1c;
+  color: #bcbec4;
+  color-scheme: dark;
+  /* Keng sahifada Android matnni özi kattalaştirmasin (qatorlar siljiydi). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Yuqori panel: telefondagi keng sahifada --k marta kattalaşadi — barmoq bilan bosiladigan ölçamda qoladi. */
+.dv-bar {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: calc(44px * var(--k, 1));
+  padding: 0 calc(6px * var(--k, 1));
+  background: #26282c;
+  font-size: calc(13px * var(--k, 1));
+}
+.dv-bar button,
+.dv-bar a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(38px * var(--k, 1));
+  height: calc(38px * var(--k, 1));
+  padding: 0;
+  border: 0;
+  border-radius: calc(6px * var(--k, 1));
+  background: transparent;
+  color: #ced0d6;
+  cursor: pointer;
+}
+.dv-bar button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.dv-bar svg {
+  width: calc(20px * var(--k, 1));
+  height: calc(20px * var(--k, 1));
+}
+.dv-title {
+  flex: 1;
+  min-width: 0;
+  padding: 0 calc(6px * var(--k, 1));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.dv-title .dl-dir {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(11px * var(--k, 1));
+}
+@media (hover: hover) {
+  .dv-bar button:not(:disabled):hover,
+  .dv-bar a:hover,
+  .dl-file:hover,
+  .dl-commit:hover {
+    background: #393b40;
+  }
+}
+
+/* Fayllar röyxati: oddiy telefon kengligida, git ranglari IDE dagidek. */
+.dl {
+  max-width: 900px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+  font-size: 14px;
+}
+.dl-repo h2 {
+  margin: 0;
+  padding: 18px 12px 6px;
+  font-size: 15px;
+}
+.dl-dir {
+  color: #6f737a;
+  font-size: 12px;
+  font-weight: 400;
+}
+.dl button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dl .dl-group {
+  padding: 8px 12px;
+  color: #9da0a8;
+  font-size: 12px;
+}
+.dl .dl-file,
+.dl .dl-commit {
+  min-height: 46px;
+  padding: 5px 12px;
+}
+.dl-status,
+.dl-arrow {
+  flex: none;
+  width: 24px;
+  font-size: 12px;
+}
+.dl-path {
+  flex: 1;
+  min-width: 0;
+}
+.dl-path > span {
+  display: block;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.dl-count {
+  flex: none;
+  padding-left: 10px;
+  font-size: 12px;
+}
+.dl-nested {
+  margin-left: 14px;
+  border-left: 1px solid #323438;
+}
+.dl-empty,
+.dl-error {
+  padding: 10px 12px;
+  color: #6f737a;
+}
+.dl-error {
+  color: #de6a66;
+}
+.dl-A {
+  color: #73bd79;
+}
+.dl-M,
+.dl-R {
+  color: #70aeff;
+}
+.dl-D {
+  color: #6f737a;
+}
